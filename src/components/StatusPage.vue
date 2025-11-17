@@ -51,7 +51,7 @@
 
 <script>
 export default {
-  name: 'ApprovalList',
+  name: 'StatusPage',
   data() {
     return {
       approvalList: [

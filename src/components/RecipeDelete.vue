@@ -9,7 +9,7 @@
     <nav class="breadcrumb">
       <router-link to="/">ホーム</router-link>
       <span> &gt;</span>
-      <router-link to="/recipeDB">レシピDB操作</router-link>
+      <router-link to="/recipePage">レシピPage操作</router-link>
       <span> &gt;</span>
       <span>レシピ削除</span>
     </nav>

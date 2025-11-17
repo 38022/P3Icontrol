@@ -10,12 +10,12 @@ import TagInfo from '../components/TagInfo.vue'
 import CameraInfo from '../components/CameraInfo.vue'
 import RecipeInfo from '../components/RecipeInfo.vue'
 import SystemLog from '../components/SystemLog.vue'
-import RecipeDB from '../components/RecipeDB.vue'
-import TagControl from '../components/TagControl.vue'
+import RecipePage from '../components/RecipePage.vue'
+import TagPage from '../components/TagPage.vue'
 import ConfigAdd from '../components/ConfigAdd.vue'
 import TagHistory from '../components/TagHistory.vue'
 import TagDelete from '../components/TagDelete.vue'
-import ApprovalList from '../components/ApprovalList.vue'
+import StatusPage from '../components/StatusPage.vue'
 
 const routes = [
   { path: '/', component: HomePage },
@@ -52,13 +52,13 @@ const routes = [
     props: route => ({ recipeId: route.params.recipeId, tag: route.params.tag })
   },
   { path: '/log', component: SystemLog },
-  { path: '/recipeDB', component: RecipeDB },
-  { path: '/recipeDB/recipeAdd', component: RecipeAdd },
-  { path: '/recipeDB/recipeDelete', component: RecipeDelete },
-  { path: '/tag', component: TagControl },
-  { path: '/tag/history', component: TagHistory },
-  { path: '/tag/delete', component: TagDelete },
-  { path: '/approval', component: ApprovalList }
+  { path: '/recipePage', component: RecipePage },
+  { path: '/recipePage/recipeAdd', component: RecipeAdd },
+  { path: '/recipePage/recipeDelete', component: RecipeDelete },
+  { path: '/tagPage', component: TagPage },
+  { path: '/tagPage/history', component: TagHistory },
+  { path: '/tagPage/delete', component: TagDelete },
+  { path: '/statusPage', component: StatusPage }
 ]
 
 const router = createRouter({

@@ -9,7 +9,7 @@
     <nav class="breadcrumb">
       <router-link to="/">ホーム</router-link>
       <span> &gt;</span>
-      <router-link to="/tag">タグ操作</router-link>
+      <router-link to="/tagPage">タグ操作</router-link>
       <span> &gt;</span>
       <span>タグ更新履歴</span>
     </nav>

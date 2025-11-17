@@ -1,90 +1,82 @@
 <template>
-  <div class="recipe-db-page">
+  <div class="tag-control-page">
     <div class="header">
       <div class="title-row">
-        <h2 class="title">レシピDB操作</h2>
-        <span class="page-desc">レシピDB内のレシピの管理</span>
+        <h2 class="title">タグ操作</h2>
+        <span class="page-desc">タグの管理</span>
       </div>
     </div>
     <nav class="breadcrumb">
       <router-link to="/">ホーム</router-link>
       <span> &gt;</span>
-      <span>レシピDB操作</span>
+      <span>タグ操作</span>
     </nav>   
-    <div class="recipe-log">
+    <div class="tag-log">
       <table>
         <thead>
           <tr>
             <th>項番</th>
-            <th>レシピID</th>
+            <th>タグ名</th>
             <th>カメラ名</th>
             <th>最終編集日時</th>
             <th>作成日時</th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(row, i) in recipeList" :key="i">
+          <tr v-for="(row, i) in tagList" :key="i">
             <td>{{ row.no }}</td>
-            <td>{{ row.recipeId }}</td>
+            <td>{{ row.tag }}</td>
             <td>{{ row.camera }}</td>
             <td>{{ row.editDate }}</td>
             <td>{{ row.createDate }}</td>
-            <!-- <td>
-              <router-link
-              to="/recipeDB/recipeChange">編集</router-link>
-            </td> -->
             <td>
               <!-- cameraがnullなら有効、recipeIdがnullなら無効 -->
               <router-link
-                v-if="row.camera === null && row.recipeId !== null"
-                to="/recipeDB/recipeDelete"
+                v-if="row.camera === null"
+                to="/tagPage/delete"
               >削除</router-link>
-              <span v-else-if="row.recipeId === null" style="color: #ccc; pointer-events: none; cursor: default;">削除</span>
               <span v-else style="color: #ccc; pointer-events: none; cursor: default;">削除</span>
             </td>
-            <!-- <td>
-              <router-link to="/recipeDB/recipeHistory">編集履歴</router-link>
-            </td> -->
+            <td>
+              <router-link to="/tagPage/history">編集履歴</router-link>
+            </td>
           </tr>
         </tbody>
       </table>
-      <router-link to="/recipeDB/recipeAdd">
-        <button>追加</button>
-      </router-link>
-    </div>
+    </div> 
   </div>
 </template>
 
 <script>
 export default {
-  name: 'RecipeDB',
+  name: 'TagPage',
   data() {
     return {
-      recipeList: [
+      tagList: [
         {
           no: '1',
-          recipeId: 'recipe_id3',
+          tag: 'l5_b_p3 _005 _cam001_テンター出ツレ_framesub_OS_pv',
           camera: 'CAM1',
           editDate: '2025/08/01 12:00',
           createDate: '2025/07/22 12:00'
         },
         {
           no: '2',
-          recipeId: null,
+          tag: 'l5_b_p3 _005 _cam001_テンター入り_framesub_OS_pv',
           camera: 'CAM2',
           editDate: '2025/08/01 12:00',
           createDate: '2025/07/22 12:00'
         },
         {
           no: '3',
-          recipeId: 'recipe_id5',
+          tag: 'l5_b_p3 _006 _cam001_テンター入り_framesub_OS_pv',
           camera: null,
           editDate: '2025/08/01 12:00',
           createDate: '2025/07/22 12:00'
         }
       ]
       }
-  }
+    }
 }
 </script>
 
@@ -104,7 +96,7 @@ export default {
 .breadcrumb a:hover {
   text-decoration: underline;
 }
-.recipe-db-page {
+.tag-control-page {
   min-height: 100vh;
   background: #f7f7f7;
   display: flex;
@@ -143,7 +135,7 @@ export default {
 
 .page-desc {
   margin-left: 32px;
-  font-size: 1rem;
+  font-size: 1.1rem;
   color: #555;
   white-space: nowrap;
 }
@@ -181,19 +173,19 @@ button {
   cursor: pointer;
 }
 
-.recipe-log {
+.tag-log {
   padding-left: 40px;
   padding-right: 40px;
   box-sizing: border-box;
 }
-.recipe-log table {
+.tag-log table {
   border-collapse: collapse;
   width: 100%;
   margin-top: 32px;
 }
 
-.recipe-log th,
-.recipe-log td {
+.tag-log th,
+.tag-log td {
   border: 1px solid #888;
   padding: 8px 12px;
   text-align: center;
@@ -201,60 +193,18 @@ button {
   font-size: 1rem;
 }
 
-.recipe-log th {
+.tag-log th {
   background: #fff;
   font-weight: bold;
 }
 
-.recipe-log a,
-.recipe-log a:visited {
+.tag-log a,
+.tag-log a:visited {
   color: #1976d2;
   text-decoration: underline;
 }
-.recipe-log a:hover {
+.tag-log a:hover {
   text-decoration: underline;
   color: #1256a0;
 }
-/* 
-.button-group {
-  display: flex;
-  flex-direction: row;
-  gap: 32px;
-  align-items: flex-start;
-  margin-left: 60px;
-  margin-top: 60px;
-}
-
-.menu-item-link {
-  text-decoration: none;
-}
-
-.menu-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 140px;
-  height: 140px;
-  background: #fff;
-  border-radius: 24px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-  justify-content: center;
-  font-size: 1.2rem;
-  font-weight: 500;
-  gap: 12px;
-  border: none;
-  cursor: pointer;
-  transition: box-shadow 0.2s, background 0.2s;
-}
-
-.menu-item:hover {
-  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
-  background: #fffbe0;
-}
-
-.menu-item img {
-  width: 48px;
-  height: 48px;
-} */
-
 </style>

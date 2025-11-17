@@ -21,19 +21,19 @@
             <span>システムログ</span>
           </button>
         </router-link>
-        <router-link to="/recipeDB" class="menu-item-link">
+        <router-link to="/recipePage" class="menu-item-link">
           <button class="menu-item">
-            <img src="@/assets/recipe_icon.png" alt="レシピDB操作" />
-            <span>レシピDB操作</span>
+            <img src="@/assets/recipe_icon.png" alt="レシピPage操作" />
+            <span>レシピPage操作</span>
           </button>
         </router-link>
-        <router-link to="/tag" class="menu-item-link">
+        <router-link to="/tagPage" class="menu-item-link">
           <button class="menu-item">
             <img src="@/assets/tag_icon.png" alt="タグ操作" />
             <span>タグ操作</span>
           </button>
         </router-link>
-        <router-link to="/approval" class="menu-item-link">
+        <router-link to="/statusPage" class="menu-item-link">
           <button class="menu-item">
             <img src="@/assets/list_icon.png" alt="対応待ち" />
             <span>対応ステータス</span>
