@@ -16,18 +16,24 @@
     <div class="select-camera">
       <p>追加するカメラを選択</p>
       <div class="select-camera-row">
-        <select v-model="selectedCamera">
+        <select v-model="selectedCamera" :disabled="cameraListLoading">
+          <option value="" disabled>
+            {{ cameraListLoading ? 'カメラリストを読み込み中...' : 'カメラを選択してください' }}
+          </option>
           <option v-for="camera in cameraList" :key="camera" :value="camera">
             {{ camera }}
           </option>
         </select>
-        <button @click="onSelectCamera">選択</button>
+        <button @click="onSelectCamera" :disabled="!selectedCamera || cameraListLoading">選択</button>
       </div>
     </div>
     <div class="add-setting" v-if="showAddSetting">
       <div class="select-recipe">
         <p>適用するレシピを選択</p>
-        <select v-model="selectedRecipe">
+        <select v-model="selectedRecipe" :disabled="recipeListLoading">
+          <option value="" disabled>
+            {{ recipeListLoading ? 'レシピリストを読み込み中...' : 'レシピを選択してください' }}
+          </option>
           <option v-for="recipe in recipeList" :key="recipe" :value="recipe">
             {{ recipe }}
           </option>
@@ -35,14 +41,6 @@
       </div>
       <div class="set-tag">
         <p>タグ設定</p>
-        <div class="select-factory">
-          <label>工場：</label>
-          <select v-model="selectedFactory">
-            <option v-for="factory in factoryList" :key="factory" :value="factory">
-              {{ factory }}
-            </option>
-          </select>
-        </div>
         <div class="select-zone">
           <label>ゾーン：</label>
           <select v-model="selectedZone">
@@ -74,34 +72,183 @@
     </div>
     <button class="fixed-ok-button" 
     :disabled="
-      !selectedFactory ||
+      !selectedCamera ||
+      !selectedRecipe ||
       !selectedZone ||
       !selectedSubject ||
-      !selectedSide ">適用</button>
+      !selectedSide ||
+      cameraListLoading ||
+      recipeListLoading
+    ">適用</button>
   <!-- すべて選択or入力していないと適用ボタンをクリックできない -->
   </div>
 </template>
 
 <script>
 export default {
-  name: 'ConfigAdd' ,
+  name: 'ConfigAdd',
   data() {
     return {
       selectedCamera: '',
-      cameraList:['テンター出ツレ', 'テンター入り'],
+      cameraList: [],
+      cameraListLoading: false,
       selectedRecipe: '',
-      recipeList:['recipe_id1', 'recipe_id2'],
+      recipeList: [],
+      recipeListLoading: false,
       showAddSetting: false,
-      selectedFactory: '',
-      factoryList: ['L1', 'L2', 'L3', 'L4', 'L5', 'L6', 'L7', 'L8'],
+      selectedFactory: 'L5', // L5で固定
       selectedZone: '',
       zoneList: ['a', 'b'],
       selectedSubject: '',
       subjectsList: ['テンター出ツレ', 'テンター入り'],
       selectedSide: '',
+      apiBaseUrl: 'http://localhost:3000/api' // APIのベースURL（実際のURLに変更）
     }
   },
+  async mounted() {
+    // ページマウント時にカメラリストとレシピリストを取得
+    await Promise.all([
+      this.loadCameraList(),
+      this.loadRecipeList()
+    ]);
+  },
   methods: {
+    // カメラリストをAPIから取得
+    async loadCameraList() {
+      try {
+        this.cameraListLoading = true;
+        
+        // APIエンドポイントを呼び出し
+        const response = await fetch(`${this.apiBaseUrl}/cameras`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            // 必要に応じて認証ヘッダーを追加
+            // 'Authorization': `Bearer ${this.authToken}`
+          }
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          this.cameraList = this.formatCameraData(data);
+        } else {
+          console.error('カメラリストの取得に失敗:', response.status, response.statusText);
+          // エラー時はサンプルデータを使用
+          this.loadSampleCameraData();
+        }
+      } catch (error) {
+        console.error('カメラリストAPI通信エラー:', error);
+        // エラー時はサンプルデータを使用
+        this.loadSampleCameraData();
+      } finally {
+        this.cameraListLoading = false;
+      }
+    },
+    
+    // APIレスポンスデータをカメラリスト用に変換
+    formatCameraData(apiData) {
+      // APIのレスポンス形式に応じて調整
+      if (Array.isArray(apiData)) {
+        return apiData.map(camera => {
+          // カメラオブジェクトの場合
+          if (typeof camera === 'object' && camera.name) {
+            return camera.name;
+          }
+          // 文字列の場合
+          return camera.toString();
+        });
+      }
+      
+      // オブジェクトの場合（例: { cameras: [...] }）
+      if (apiData.cameras && Array.isArray(apiData.cameras)) {
+        return apiData.cameras.map(camera => 
+          typeof camera === 'object' ? camera.name : camera.toString()
+        );
+      }
+      
+      return [];
+    },
+    
+    // サンプルカメラデータをロード（API未対応時のフォールバック）
+    loadSampleCameraData() {
+      this.cameraList = [
+        '2SLシューターカメラDS',
+        '2SL配管カメラDS', 
+        '2SL配管カメラOS',
+        '3SL配管DS',
+        '3SL配管OS',
+        'テンター出ツレ',
+        'テンター入り'
+      ];
+    },
+    
+    // レシピリストをAPIから取得
+    async loadRecipeList() {
+      try {
+        this.recipeListLoading = true;
+        
+        // APIエンドポイントを呼び出し
+        const response = await fetch(`${this.apiBaseUrl}/recipes`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            // 必要に応じて認証ヘッダーを追加
+            // 'Authorization': `Bearer ${this.authToken}`
+          }
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          this.recipeList = this.formatRecipeData(data);
+        } else {
+          console.error('レシピリストの取得に失敗:', response.status, response.statusText);
+          // エラー時はサンプルデータを使用
+          this.loadSampleRecipeData();
+        }
+      } catch (error) {
+        console.error('レシピリストAPI通信エラー:', error);
+        // エラー時はサンプルデータを使用
+        this.loadSampleRecipeData();
+      } finally {
+        this.recipeListLoading = false;
+      }
+    },
+    
+    // APIレスポンスデータをレシピリスト用に変換
+    formatRecipeData(apiData) {
+      // APIのレスポンス形式に応じて調整
+      if (Array.isArray(apiData)) {
+        return apiData.map(recipe => {
+          // レシピオブジェクトの場合
+          if (typeof recipe === 'object' && recipe.id) {
+            return recipe.id;
+          }
+          // 文字列の場合
+          return recipe.toString();
+        });
+      }
+      
+      // オブジェクトの場合（例: { recipes: [...] }）
+      if (apiData.recipes && Array.isArray(apiData.recipes)) {
+        return apiData.recipes.map(recipe => 
+          typeof recipe === 'object' ? recipe.id : recipe.toString()
+        );
+      }
+      
+      return [];
+    },
+    
+    // サンプルレシピデータをロード（API未対応時のフォールバック）
+    loadSampleRecipeData() {
+      this.recipeList = [
+        'recipe_id1',
+        'recipe_id2',
+        'recipe_id3',
+        'recipe_id4',
+        'recipe_id5'
+      ];
+    },
+    
     onSelectCamera() {
       this.showAddSetting = true;
     }
@@ -249,5 +396,13 @@ button {
   right: 400px;
   bottom: 50px;
   z-index: 100;
+}
+
+/* カメラとレシピの選択セクション用のスタイル */
+.select-camera-row select:disabled,
+.select-recipe select:disabled {
+  background-color: #f5f5f5;
+  color: #999;
+  cursor: not-allowed;
 }
 </style>
