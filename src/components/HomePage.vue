@@ -57,6 +57,30 @@
                 <td v-if="i === 0" class="line-label" :rowspan="lines[0].cameras.length">{{ lines[0].name }}</td>
                 <td>{{ cam.name }}</td>
                 <td :class="{ error: cam.status === 'エラー' }">{{ cam.status }}</td>
+                <td class="image-cell">
+                  <div class="image-container">
+                    <div v-if="cam.imageLoading" class="loading">
+                      読み込み中...
+                    </div>
+                    <img 
+                      v-else-if="cam.image" 
+                      :src="cam.image" 
+                      :alt="`${cam.name}の画像`" 
+                      class="status-image"
+                      @error="handleImageError($event)"
+                    />
+                    <span v-else class="no-image">画像なし</span>
+                    <button 
+                      v-if="cam.id && cam.id !== 'cam006'" 
+                      @click="refreshCameraImage(cam)"
+                      class="refresh-btn"
+                      :disabled="cam.imageLoading"
+                      title="画像を更新"
+                    >
+                      🔄
+                    </button>
+                  </div>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -82,15 +106,79 @@ export default {
         {
           name: 'L5',
           cameras: [
-            { name: '2SLシューターカメラDS', status: '正常' },
-            { name: '2SL配管カメラDS', status: 'エラー' },
-            { name: '2SL配管カメラOS', status: '無効' },
-            { name: '3SL配管DS', status: '正常' },
-            { name: '3SL配管OS', status: '正常' },
-            { name: '・・・', status: '' }
+            { id: 'cam001', name: '2SLシューターカメラDS', status: '正常', image: null, imageLoading: false },
+            { id: 'cam002', name: '2SL配管カメラDS', status: 'エラー', image: null, imageLoading: false },
+            { id: 'cam003', name: '2SL配管カメラOS', status: '無効', image: null, imageLoading: false },
+            { id: 'cam004', name: '3SL配管DS', status: '正常', image: null, imageLoading: false },
+            { id: 'cam005', name: '3SL配管OS', status: '正常', image: null, imageLoading: false },
+            { id: 'cam006', name: '・・・', status: '', image: null, imageLoading: false }
           ]
         }
-      ]
+      ],
+      apiBaseUrl: 'http://localhost:3000/api', // APIのベースURL（実際のURLに変更）
+      refreshInterval: null
+    }
+  },
+  async mounted() {
+    // ページマウント時に画像を取得
+    await this.loadAllCameraImages();
+    
+    // 定期的に画像を更新（30秒間隔）
+    this.refreshInterval = setInterval(() => {
+      this.loadAllCameraImages();
+    }, 30000);
+  },
+  beforeUnmount() {
+    // コンポーネント破棄時にタイマーをクリア
+    if (this.refreshInterval) {
+      clearInterval(this.refreshInterval);
+    }
+  },
+  methods: {
+    async loadAllCameraImages() {
+      for (const line of this.lines) {
+        for (const camera of line.cameras) {
+          if (camera.id && camera.id !== 'cam006') { // '・・・'は除外
+            await this.loadCameraImage(camera);
+          }
+        }
+      }
+    },
+    
+    async loadCameraImage(camera) {
+      try {
+        camera.imageLoading = true;
+        
+        // APIエンドポイントを構築
+        const imageUrl = `${this.apiBaseUrl}/cameras/${camera.id}/image`;
+        
+        // 画像の存在確認
+        const response = await fetch(imageUrl, {
+          method: 'HEAD' // HEAD リクエストで存在確認
+        });
+        
+        if (response.ok) {
+          // 画像URLにタイムスタンプを追加してキャッシュ回避
+          camera.image = `${imageUrl}?t=${Date.now()}`;
+        } else {
+          camera.image = null;
+        }
+      } catch (error) {
+        console.warn(`カメラ ${camera.name} の画像取得に失敗:`, error);
+        camera.image = null;
+      } finally {
+        camera.imageLoading = false;
+      }
+    },
+    
+    async refreshCameraImage(camera) {
+      // 手動で特定のカメラ画像を更新
+      await this.loadCameraImage(camera);
+    },
+    
+    handleImageError(event) {
+      console.warn('画像の読み込みに失敗しました:', event.target.src);
+      event.target.style.display = 'none';
     }
   }
 }
@@ -235,9 +323,9 @@ export default {
 .status-table-block {
   display: flex;
   flex-direction: column;
-  max-height: 200px;
+  max-height: 400px;
   overflow-y: auto;
-  width: 500px;
+  width: 700px;
 }
 .status-table {
   border-collapse: collapse;
@@ -248,23 +336,86 @@ export default {
 }
 .status-table td {
   border: 2px solid #222;
-  padding: 0;
+  padding: 4px;
   text-align: center;
-  font-size: 1rem;
+  font-size: 1.1rem;
   min-width: 0;
-  width: 70px;
-  height: 36px;
+  width: 90px;
+  height: 45px;
   word-break: break-all;
 }
 .status-table .line-label {
   font-weight: bold;
   background: #fff;
-  min-width: 40px;
-  width: 40px;
+  min-width: 50px;
+  width: 50px;
 }
 .status-table .error {
   background: #f7bcbc;
   color: #222;
+}
+
+.image-cell {
+  width: 150px !important;
+  height: 80px !important;
+  padding: 8px !important;
+  vertical-align: middle;
+}
+
+.image-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.status-image {
+  max-width: 130px;
+  max-height: 70px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.loading {
+  color: #666;
+  font-size: 0.8rem;
+  font-style: italic;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 60px;
+}
+
+.refresh-btn {
+  background: #f0f0f0;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  width: 24px;
+  height: 24px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+
+.refresh-btn:hover:not(:disabled) {
+  background: #e0e0e0;
+}
+
+.refresh-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.no-image {
+  color: #999;
+  font-size: 0.8rem;
+  font-style: italic;
 }
 
 .factory-switch {

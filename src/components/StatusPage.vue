@@ -22,6 +22,7 @@
             <th>タグ名</th>
             <th>申請日時</th>
             <th>申請者</th>
+            <th>画像</th>
             <th>ステータス</th>
           </tr>
         </thead>
@@ -34,6 +35,16 @@
             <td>{{ row.tag }}</td>
             <td>{{ row.date }}</td>
             <td>{{ row.name }}</td>
+            <td>
+              <img 
+                v-if="row.image" 
+                :src="row.image" 
+                :alt="`画像${row.no}`" 
+                class="status-image"
+                @error="handleImageError($event)"
+              />
+              <span v-else class="no-image">画像なし</span>
+            </td>
             <td>
               <input
                 type="checkbox"
