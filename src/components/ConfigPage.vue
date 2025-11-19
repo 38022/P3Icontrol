@@ -12,6 +12,19 @@
       <span>処理構成</span>
     </nav>
     <div class="config-table">
+      <div class="table-header">
+        <div class="table-controls">
+          <button 
+            @click="refreshData" 
+            :disabled="loading"
+            class="refresh-button"
+            title="データを更新"
+          >
+            {{ loading ? '更新中...' : '🔄 更新' }}
+          </button>
+          <span v-if="loading" class="loading-indicator">データを読み込み中...</span>
+        </div>
+      </div>
       <table>
         <thead>
           <tr>
@@ -26,14 +39,32 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(row, i) in tableDataMap" :key="i">
+          <!-- ローディング中の表示 -->
+          <tr v-if="loading">
+            <td colspan="8" class="loading-cell">
+              <div class="loading-content">
+                <span>データを読み込み中...</span>
+                <div class="loading-spinner"></div>
+              </div>
+            </td>
+          </tr>
+          
+          <!-- データなしの表示 -->
+          <tr v-else-if="tableDataMap.length === 0">
+            <td colspan="8" class="no-data-cell">
+              設定データがありません
+            </td>
+          </tr>
+          
+          <!-- 通常のデータ表示 -->
+          <tr v-else v-for="(row, i) in tableDataMap" :key="row.id || i">
             <!-- <td :class="{ disabled: row.enabled === '無効' }">{{ row.enabled }}</td> -->
             <td>
               <label class="toggle-switch">
                 <input
                   type="checkbox"
-                  :chacked="row.enabled === '有効'"
-                  @change="row.enabled = $event.target.checked ? '有効' : '無効'"
+                  :checked="isStatusEnabled(row.status)"
+                  @change="updateStatus(row, $event.target.checked)"
                 />
                 <span class="slider"></span>
               </label>
@@ -109,40 +140,198 @@ export default {
   name: 'ConfigPage',
   data() {
     return {
-      tableDataMap: [
-          {
-            enabled: '有効',
-            no: 1,
-            tag: 'l5_b_p3 _005 _cam001_テンター出ツレ_framesub_OS_pv',
-            recipeId: 'recipe_id1',
-            camera: '2SLシューターカメラDS',
-            updatedAt: '2025/7/31 0:00',
-            createdAt: '2025/7/30 12:00',
-            status: '正常'
-          },
-          {
-            enabled: '無効',
-            no: 2,
-            tag: [
-              'l5_b_p3 _005 _cam001_テンター入り_framesub_OS_pv'
-            ],
-            recipeId: 'recipe_id2',
-            camera: '2SL配管カメラDS',
-            updatedAt: '2025/8/1 0:00',
-            createdAt: '2025/7/31 12:00',
-            status: '無効'
-          },
-          {
-            enabled: '有効',
-            no: 3,
-            tag: 'l5_b_p3 _005 _cam001_遮断室DS_framesub_OS_pv',
-            recipeId: 'recipe_id3',
-            camera: '2SL配管カメラOS',
-            updatedAt: '2025/8/1 0:00',
-            createdAt: '2025/7/31 12:00',
-            status: 'エラー'
+      tableDataMap: [],
+      loading: false,
+      apiBaseUrl: 'http://localhost:3000/api', // APIのベースURL（実際のURLに変更）
+      refreshInterval: null
+    }
+  },
+  async mounted() {
+    // ページマウント時にデータを取得
+    await this.loadConfigData();
+    
+    // 定期的にデータを更新（60秒間隔）
+    this.refreshInterval = setInterval(() => {
+      this.loadConfigData();
+    }, 60000);
+  },
+  beforeUnmount() {
+    // コンポーネント破棄時にタイマーをクリア
+    if (this.refreshInterval) {
+      clearInterval(this.refreshInterval);
+    }
+  },
+  methods: {
+    // 設定データをAPIから取得
+    async loadConfigData() {
+      try {
+        this.loading = true;
+        
+        // APIエンドポイントを呼び出し
+        const response = await fetch(`${this.apiBaseUrl}/configs`, {
+          method: 'GET',
+          headers: {
+            'Content-Type': 'application/json',
+            // 必要に応じて認証ヘッダーを追加
+            // 'Authorization': `Bearer ${this.authToken}`
           }
-        ]
+        });
+        
+        if (response.ok) {
+          const data = await response.json();
+          this.tableDataMap = this.formatApiData(data);
+        } else {
+          console.error('設定データの取得に失敗:', response.status, response.statusText);
+          // エラー時は現在のサンプルデータを使用
+          this.loadSampleData();
+        }
+      } catch (error) {
+        console.error('API通信エラー:', error);
+        // エラー時は現在のサンプルデータを使用
+        this.loadSampleData();
+      } finally {
+        this.loading = false;
+      }
+    },
+    
+    // APIレスポンスデータをテーブル用に変換
+    formatApiData(apiData) {
+      return apiData.map((item, index) => ({
+        id: item.id || index + 1, // API側でIDを提供する想定
+        enabled: item.enabled || '有効',
+        no: item.no || index + 1,
+        tag: item.tag || item.tagName || '', // APIのフィールド名に応じて調整
+        recipeId: item.recipeId || item.recipe_id || '',
+        camera: item.camera || item.cameraName || '',
+        updatedAt: this.formatDateTime(item.updatedAt || item.updated_at),
+        createdAt: this.formatDateTime(item.createdAt || item.created_at),
+        status: item.status || '正常'
+      }));
+    },
+    
+    // 日時フォーマット
+    formatDateTime(dateString) {
+      if (!dateString) return '';
+      
+      try {
+        const date = new Date(dateString);
+        return date.toLocaleString('ja-JP', {
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit'
+        }).replace(/\//g, '/');
+      } catch (error) {
+        console.warn('日時の変換に失敗:', dateString);
+        return dateString;
+      }
+    },
+    
+    // サンプルデータをロード（API未対応時のフォールバック）
+    loadSampleData() {
+      this.tableDataMap = [
+        {
+          id: 1,
+          enabled: '有効',
+          no: 1,
+          tag: 'l5_b_p3 _005 _cam001_テンター出ツレ_framesub_OS_pv',
+          recipeId: 'recipe_id1',
+          camera: '2SLシューターカメラDS',
+          updatedAt: '2025/7/31 0:00',
+          createdAt: '2025/7/30 12:00',
+          status: '正常'
+        },
+        {
+          id: 2,
+          enabled: '無効',
+          no: 2,
+          tag: [
+            'l5_b_p3 _005 _cam001_テンター入り_framesub_OS_pv'
+          ],
+          recipeId: 'recipe_id2',
+          camera: '2SL配管カメラDS',
+          updatedAt: '2025/8/1 0:00',
+          createdAt: '2025/7/31 12:00',
+          status: '無効'
+        },
+        {
+          id: 3,
+          enabled: '有効',
+          no: 3,
+          tag: 'l5_b_p3 _005 _cam001_遮断室DS_framesub_OS_pv',
+          recipeId: 'recipe_id3',
+          camera: '2SL配管カメラOS',
+          updatedAt: '2025/8/1 0:00',
+          createdAt: '2025/7/31 12:00',
+          status: 'エラー'
+        }
+      ];
+    },
+    
+    // 手動でデータを更新
+    async refreshData() {
+      await this.loadConfigData();
+    },
+    
+    // ステータス変更をAPIに送信
+    async updateStatusAPI(configId, newStatus) {
+      try {
+        const response = await fetch(`${this.apiBaseUrl}/configs/${configId}/status`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            status: newStatus
+          })
+        });
+        
+        if (!response.ok) {
+          console.error('ステータス更新に失敗:', response.status);
+          return false;
+        }
+        
+        return true;
+      } catch (error) {
+        console.error('ステータス更新API通信エラー:', error);
+        return false;
+      }
+    },
+
+    // ステータスがON状態（有効/正常/エラー）かどうかを判定
+    isStatusEnabled(status) {
+      return status === '有効' || status === '正常' || status === 'エラー';
+    },
+    
+    // トグルボタンの変更に応じてステータスを更新
+    async updateStatus(row, isChecked) {
+      const oldStatus = row.status;
+      
+      if (isChecked) {
+        // トグルがONの場合
+        if (row.status === '無効') {
+          row.status = '正常'; // 無効から正常に変更
+        }
+        // 既にエラーや正常の場合はそのまま
+      } else {
+        // トグルがOFFの場合は無効に設定
+        row.status = '無効';
+      }
+      
+      // enabled プロパティも同期（既存コードとの互換性のため）
+      row.enabled = this.isStatusEnabled(row.status) ? '有効' : '無効';
+      
+      // APIにステータス変更を送信
+      if (row.id) {
+        const success = await this.updateStatusAPI(row.id, row.status);
+        if (!success) {
+          // API呼び出しが失敗した場合は元に戻す
+          row.status = oldStatus;
+          row.enabled = this.isStatusEnabled(oldStatus) ? '有効' : '無効';
+          alert('ステータスの更新に失敗しました');
+        }
+      }
     }
   }
 }
@@ -288,5 +477,81 @@ th, td {
 
 .toggle-switch input:checked + .slider:before {
   transform: translateX(16px);
+}
+
+/* 新しく追加したコンポーネントのスタイル */
+.table-header {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 8px;
+  padding: 0 0 8px 0;
+}
+
+.table-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.refresh-button {
+  background: white;
+  color: #333;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background-color 0.2s;
+}
+
+.refresh-button:hover:not(:disabled) {
+  background: #f5f5f5;
+  border-color: #ccc;
+}
+
+.refresh-button:disabled {
+  background: #f9f9f9;
+  color: #999;
+  border-color: #eee;
+  cursor: not-allowed;
+}
+
+.loading-indicator {
+  color: #666;
+  font-size: 0.9rem;
+  font-style: italic;
+}
+
+.loading-cell {
+  text-align: center;
+  padding: 20px !important;
+}
+
+.loading-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.loading-spinner {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #f3f3f3;
+  border-top: 2px solid #4caf50;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.no-data-cell {
+  text-align: center;
+  padding: 20px !important;
+  color: #666;
+  font-style: italic;
 }
 </style>
