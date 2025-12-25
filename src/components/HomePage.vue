@@ -1,100 +1,153 @@
 <template>
-<div class="home-page">
-  <div class="header">
-    <div class="title-row">
-      <h1 class="title">P3I管理コンソール</h1>
-      <span class="factory-label">【L5】</span>
-    </div>
-  </div>
-  <div class="content-area">
-    <div class="sidebar">
-      <div class="menu">
-        <router-link to="/configPage" class="menu-item-link">
-          <button class="menu-item">
-            <img src="@/assets/setting_icon.png" alt="処理構成" />
-            <span>処理構成</span>
+  <div class="home-page">
+    <div class="header">
+      <div class="title-row">
+        <h1 class="title">P3I管理コンソール</h1>
+        <span class="factory-label">【L5】</span>
+        <div class="header-btns">
+          <a
+            href="https://example.com/manual"
+            target="_blank"
+            rel="noopener"
+            class="manual-btn"
+          >
+            ユーザーマニュアル
+            <svg
+              class="external-link-icon"
+              width="22"
+              height="22"
+              viewBox="0 0 22 22"
+              fill="none"
+            >
+              <!-- 右上が欠けた四角 -->
+              <path
+                d="M5 5 H17 V5 M17 5 V17 H5 V5"
+                stroke="#fff"
+                stroke-width="2"
+                fill="none"
+              />
+              <!-- 外部リンク矢印 -->
+              <path
+                d="M10 12 L17 5 M13 5 H17 V9"
+                stroke="#fff"
+                stroke-width="2"
+                fill="none"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </a>
+          <button class="logout-btn" @click="onLogout">
+            ログアウト
+            <svg
+              class="logout-icon"
+              width="22"
+              height="22"
+              viewBox="0 0 22 22"
+              fill="none"
+            >
+              <path
+                d="M7 11H17M13 7L17 11L13 15"
+                stroke="#fff"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
           </button>
-        </router-link>
-        <router-link to="/log" class="menu-item-link">
-          <button class="menu-item">
-            <img src="@/assets/log_icon.png" alt="システムログ" />
-            <span>システムログ</span>
-          </button>
-        </router-link>
-        <router-link to="/recipePage" class="menu-item-link">
-          <button class="menu-item">
-            <img src="@/assets/recipe_icon.png" alt="レシピPage操作" />
-            <span>レシピPage操作</span>
-          </button>
-        </router-link>
-        <router-link to="/tagPage" class="menu-item-link">
-          <button class="menu-item">
-            <img src="@/assets/tag_icon.png" alt="タグ操作" />
-            <span>タグ操作</span>
-          </button>
-        </router-link>
-        <router-link to="/statusPage" class="menu-item-link">
-          <button class="menu-item">
-            <img src="@/assets/list_icon.png" alt="対応待ち" />
-            <span>対応ステータス</span>
-          </button>
-        </router-link>
-        <a href="http://10.105.35.74:23345/" target="_blank" rel="noopener" class="menu-item-link">
-          <button class="menu-item editor-active">
-            <img src="@/assets/editor_icon.png" alt="レシピエディタ" />
-            <span>レシピエディタ</span>
-          </button>
-        </a>
+        </div>
       </div>
+      <div class="title-underline"></div>
     </div>
-    <div class="main-content">
-      <h2 class="status-title">P3稼働状況</h2>
-      <div class="status-table-area">
-        <div class="status-table-block">
-          <table class="status-table">
-            <tbody>
-              <tr v-for="(cam, i) in lines[0].cameras" :key="cam.name">
-                <td v-if="i === 0" class="line-label" :rowspan="lines[0].cameras.length">{{ lines[0].name }}</td>
-                <td>{{ cam.name }}</td>
-                <td :class="{ error: cam.status === 'エラー' }">{{ cam.status }}</td>
-                <td class="image-cell">
-                  <div class="image-container">
-                    <div v-if="cam.imageLoading" class="loading">
-                      読み込み中...
+    <div class="content-area">
+      <div class="sidebar">
+        <div class="menu">
+          <router-link to="/configPage" class="menu-item-link">
+            <button class="menu-item">
+              <img src="@/assets/setting_icon.png" alt="処理構成" />
+              <span>処理構成</span>
+            </button>
+          </router-link>
+          <router-link to="/log" class="menu-item-link">
+            <button class="menu-item">
+              <img src="@/assets/log_icon.png" alt="システムログ" />
+              <span>システムログ</span>
+            </button>
+          </router-link>
+          <router-link to="/recipePage" class="menu-item-link">
+            <button class="menu-item">
+              <img src="@/assets/recipe_icon.png" alt="レシピDB操作" />
+              <span>レシピDB操作</span>
+            </button>
+          </router-link>
+          <router-link to="/tagPage" class="menu-item-link">
+            <button class="menu-item">
+              <img src="@/assets/tag_icon.png" alt="タグ操作" />
+              <span>タグ操作</span>
+            </button>
+          </router-link>
+          <router-link to="/statusPage" class="menu-item-link">
+            <button class="menu-item">
+              <img src="@/assets/list_icon.png" alt="対応待ち" />
+              <span>対応ステータス</span>
+            </button>
+          </router-link>
+          <a href="http://10.105.35.74:23345/" target="_blank" rel="noopener" class="menu-item-link">
+            <button class="menu-item editor-active">
+              <img src="@/assets/editor_icon.png" alt="レシピエディタ" />
+              <span>レシピエディタ</span>
+            </button>
+          </a>
+        </div>
+      </div>
+      <div class="main-content">
+        <h2 class="status-title">P3稼働状況</h2>
+        <div class="status-table-area">
+          <div class="status-table-block">
+            <table class="status-table">
+              <tbody>
+                <tr v-for="(cam, i) in lines[0].cameras" :key="cam.name">
+                  <td v-if="i === 0" class="line-label" :rowspan="lines[0].cameras.length">{{ lines[0].name }}</td>
+                  <td>{{ cam.name }}</td>
+                  <td :class="{ error: cam.status === 'エラー' }">{{ cam.status }}</td>
+                  <td class="image-cell">
+                    <div class="image-container">
+                      <div v-if="cam.imageLoading" class="loading">
+                        読み込み中...
+                      </div>
+                      <img 
+                        v-else-if="cam.image" 
+                        :src="cam.image" 
+                        :alt="`${cam.name}の画像`" 
+                        class="status-image"
+                        @error="handleImageError($event)"
+                      />
+                      <span v-else class="no-image">画像なし</span>
+                      <button 
+                        v-if="cam.id && cam.id !== 'cam006'" 
+                        @click="refreshCameraImage(cam)"
+                        class="refresh-btn"
+                        :disabled="cam.imageLoading"
+                        title="画像を更新"
+                      >
+                        🔄
+                      </button>
                     </div>
-                    <img 
-                      v-else-if="cam.image" 
-                      :src="cam.image" 
-                      :alt="`${cam.name}の画像`" 
-                      class="status-image"
-                      @error="handleImageError($event)"
-                    />
-                    <span v-else class="no-image">画像なし</span>
-                    <button 
-                      v-if="cam.id && cam.id !== 'cam006'" 
-                      @click="refreshCameraImage(cam)"
-                      class="refresh-btn"
-                      :disabled="cam.imageLoading"
-                      title="画像を更新"
-                    >
-                      🔄
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
-      <div class="factory-switch">
-        <span>他工場のコンソールを見る場合はこちら</span>
-        <div class="factory-buttons">
-          <button v-for="f in ['L1', 'L2', 'L3', 'L4', 'L6', 'L7']" :key="f" class="factory-btn">⇒{{ f }}</button>
+        <div class="factory-switch">
+          <span>他工場のコンソールを見る場合はこちら</span>
+          <div class="factory-buttons">
+            <button v-for="f in ['L1', 'L2', 'L3', 'L4', 'L6', 'L7']" :key="f" class="factory-btn">⇒{{ f }}</button>
+          </div>
         </div>
       </div>
     </div>
   </div>
-</div>
 </template>
 
 <script>
@@ -194,8 +247,7 @@ export default {
 
 .header {
   width: 100vw;
-  background: #fff86a;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  box-shadow: none;
   padding: 0;
   margin: 0;
 }
@@ -203,7 +255,9 @@ export default {
 .title-row {
   display: flex;
   align-items: center;
-  padding: 18px 0 18px 24px;
+  padding: 8px 0 4px 24px;
+  justify-content: space-between;
+  background: none;
 }
 
 .title {
@@ -211,6 +265,7 @@ export default {
   font-weight: bold;
   color: #222;
   margin: 0;
+  margin-left: 48px;
 }
 
 .factory-label {
@@ -218,6 +273,14 @@ export default {
   font-weight: bold;
   margin-left: 16px;
   color: #222;
+}
+
+.title-underline {
+  width: calc(100% - 96px); /* 左右に48pxずつマージン */
+  height: 7px;
+  background: #fff86a;
+  margin: 0 48px 2px 48px; /* 左右マージン48px、下8px */
+  border-radius: 2px;
 }
 
 .home-page {
@@ -446,5 +509,57 @@ export default {
 
 .factory-btn:hover {
   background: #f0f0f0;
+}
+
+.header-btns {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-left: auto;
+  margin-right: 48px;
+}
+
+.manual-btn {
+  background: #8ca0aa;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 20px;
+  font-size: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  text-decoration: none;
+  font-weight: bold;
+  transition: background 0.2s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.manual-btn:hover {
+  background: #78909c;
+}
+
+.logout-btn {
+  background: #666;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 20px;
+  font-size: 1.1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: background 0.2s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.logout-btn:hover {
+  background: #444;
+}
+
+.external-link-icon {
+  margin-left: 6px;
+  vertical-align: middle;
 }
 </style>
