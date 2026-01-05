@@ -5,6 +5,7 @@
         <h2 class="title">レシピDB操作</h2>
         <span class="page-desc">レシピDB内のレシピの管理</span>
       </div>
+      <div class="title-underline"></div>
     </div>
     <nav class="breadcrumb">
       <router-link to="/">ホーム</router-link>
@@ -12,6 +13,9 @@
       <span>レシピDB操作</span>
     </nav>   
     <div class="recipe-log">
+      <router-link to="/recipePage/recipeAdd" class="add-btn-link">
+        <button class="add-btn">＋ 新規追加</button>
+      </router-link>
       <table>
         <thead>
           <tr>
@@ -48,9 +52,6 @@
           </tr>
         </tbody>
       </table>
-      <router-link to="/recipePage/recipeAdd">
-        <button>追加</button>
-      </router-link>
     </div>
   </div>
 </template>
@@ -96,6 +97,7 @@ export default {
   display: flex;
   align-items: center;
   gap: 4px;
+  margin-left: 48px;
 }
 .breadcrumb a {
   color: #666;
@@ -106,7 +108,7 @@ export default {
 }
 .recipe-db-page {
   min-height: 100vh;
-  background: #f7f7f7;
+  background: #fff;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -122,23 +124,25 @@ export default {
   display: flex;
   align-items: center;
   width: 100%;
-  background: #fff86a;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  padding: 18px 0 18px 24px;
+  padding: 8px 0 4px 24px;
   border-radius: 0;
   box-sizing: border-box;
 }
 
 .title {
-  margin: 0;
   font-size: 2rem;
   font-weight: bold;
   color: #222;
-  background: transparent;
-  box-shadow: none;
-  padding: 0;
-  border-radius: 0;
-  flex-shrink: 0;
+  margin: 0;
+  margin-left: 48px;
+}
+
+.title-underline {
+  width: calc(100% - 96px); /* 左右に48pxずつマージン */
+  height: 7px;
+  background: #fff86a;
+  margin: 0 48px 2px 48px; /* 左右マージン48px、下8px */
+  border-radius: 2px;
 }
 
 .page-desc {
@@ -175,21 +179,42 @@ select {
   font-size: 1rem;
 }
 
-button {
-  padding: 4px 10px;
-  font-size: 1rem;
+.add-btn {
+  margin-bottom: 0;
+  margin-top: 0;
+  margin-left: 0;
+  margin-right: 0;
+  background: #ffd76a;
+  color: #222;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 24px;
+  font-size: 1.1rem;
+  font-weight: bold;
   cursor: pointer;
+  transition: background 0.2s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  display: flex;
+}
+.add-btn:hover {
+  background: #fdba02;
+}
+
+.recipe-log > a.add-btn-link,
+.recipe-log > a.add-btn-link:visited {
+  text-decoration: none !important;
 }
 
 .recipe-log {
   padding-left: 40px;
   padding-right: 40px;
   box-sizing: border-box;
+  margin-top: 32px;
 }
 .recipe-log table {
   border-collapse: collapse;
   width: 100%;
-  margin-top: 32px;
+  margin-top: 8px;
 }
 
 .recipe-log th,
@@ -202,7 +227,7 @@ button {
 }
 
 .recipe-log th {
-  background: #fff;
+  background: #fffbe0;
   font-weight: bold;
 }
 
@@ -215,46 +240,5 @@ button {
   text-decoration: underline;
   color: #1256a0;
 }
-/* 
-.button-group {
-  display: flex;
-  flex-direction: row;
-  gap: 32px;
-  align-items: flex-start;
-  margin-left: 60px;
-  margin-top: 60px;
-}
-
-.menu-item-link {
-  text-decoration: none;
-}
-
-.menu-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 140px;
-  height: 140px;
-  background: #fff;
-  border-radius: 24px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
-  justify-content: center;
-  font-size: 1.2rem;
-  font-weight: 500;
-  gap: 12px;
-  border: none;
-  cursor: pointer;
-  transition: box-shadow 0.2s, background 0.2s;
-}
-
-.menu-item:hover {
-  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
-  background: #fffbe0;
-}
-
-.menu-item img {
-  width: 48px;
-  height: 48px;
-} */
 
 </style>
