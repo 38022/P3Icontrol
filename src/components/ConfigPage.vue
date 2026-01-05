@@ -5,6 +5,7 @@
         <h2 class="title">処理構成</h2>
         <span class="page-desc">現在の処理構成の一覧</span>
       </div>
+      <div class="title-underline"></div> <!-- 下線を追加 -->
     </div>
     <nav class="breadcrumb">
       <router-link to="/">ホーム</router-link>
@@ -13,6 +14,11 @@
     </nav>
     <div class="config-table">
       <div class="table-header">
+        <div class="add-btn-area">
+          <router-link to="/configAdd">
+            <button class="add-btn">＋ 新規追加</button>
+          </router-link>
+        </div>
         <div class="table-controls">
           <button 
             @click="refreshData" 
@@ -128,9 +134,6 @@
           </tr>
         </tbody>
       </table>
-      <router-link to="/configAdd">
-        <button>追加</button>
-      </router-link>
     </div>
   </div>
 </template>
@@ -345,6 +348,7 @@ export default {
   display: flex;
   align-items: center;
   gap: 4px;
+  margin-left: 48px;
 }
 .breadcrumb a {
   color: #666;
@@ -355,7 +359,7 @@ export default {
 }
 .config-page {
   min-height: 100vh;
-  background: #f7f7f7;
+  background: #fff;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -371,23 +375,26 @@ export default {
   display: flex;
   align-items: center;
   width: 100%;
-  background: #fff86a;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  padding: 18px 0 18px 24px;
+  padding: 8px 0 4px 24px;
   border-radius: 0;
   box-sizing: border-box;
 }
 
 .title {
-  margin: 0;
   font-size: 2rem;
   font-weight: bold;
   color: #222;
-  background: transparent;
-  box-shadow: none;
-  padding: 0;
-  border-radius: 0;
-  flex-shrink: 0;
+  margin: 0;
+  margin-left: 48px;
+}
+
+/* 下線スタイル */
+.title-underline {
+  width: calc(100% - 96px); /* 左右に48pxずつマージン */
+  height: 7px;
+  background: #fff86a;
+  margin: 0 48px 2px 48px; /* 左右マージン48px、下8px */
+  border-radius: 2px;
 }
 
 .page-desc {
@@ -397,14 +404,38 @@ export default {
   white-space: nowrap;
 }
 
-button {
+/* button {
   padding: 4px 10px;
   font-size: 1rem;
   cursor: pointer;
+} */
+
+.add-btn-area {
+  display: flex;
+  justify-content: flex-start;
+  margin-left: 48px;
+  margin-top: 8px;
+  margin-bottom: 8px;
+}
+
+.add-btn {
+  background: #ffd76a;
+  color: #222;
+  border: none;
+  border-radius: 8px;
+  padding: 6px 24px;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.add-btn:hover {
+  background: #fdba02;
 }
 
 .config-table {
-  margin-top: 40px;
+  margin-top: 24px;
   margin-left: 10px;
   margin-right: 10px;
 }
@@ -421,14 +452,22 @@ button {
 
 table {
   border-collapse: collapse;
-  width: 100%;
+  width: calc(100% - 80px);
+  margin-left: 40px;
+  margin-right: 40px;
+  margin-top: 0;
+}
+
+thead tr th {
+  background: #fffbe0 !important;
+  color: #222;
 }
 
 th, td {
   border: 1px solid #888;
   padding: 8px;
   text-align: center;
-  background: #fff;
+  background: #f7f7f7;
   font-size: 0.9rem;
 }
 
@@ -472,7 +511,7 @@ th, td {
 }
 
 .toggle-switch input:checked + .slider {
-  background-color: #4caf50;
+  background-color: #ffd76a;
 }
 
 .toggle-switch input:checked + .slider:before {
@@ -482,9 +521,10 @@ th, td {
 /* 新しく追加したコンポーネントのスタイル */
 .table-header {
   display: flex;
-  justify-content: flex-end;
-  margin-bottom: 8px;
-  padding: 0 0 8px 0;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0;
+  padding: 0;
 }
 
 .table-controls {
@@ -502,6 +542,7 @@ th, td {
   cursor: pointer;
   font-size: 0.9rem;
   transition: background-color 0.2s;
+  margin-right: 48px;
 }
 
 .refresh-button:hover:not(:disabled) {
@@ -554,4 +595,6 @@ th, td {
   color: #666;
   font-style: italic;
 }
+
+
 </style>
