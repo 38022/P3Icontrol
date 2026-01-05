@@ -5,6 +5,7 @@
         <h2 class="title">処理構成の追加</h2>
         <span class="page-desc">処理構成(新規カメラ追加や新レシピなど)を追加する</span>
       </div>
+      <div class="title-underline"></div>
     </div>
     <nav class="breadcrumb">
       <router-link to="/">ホーム</router-link>
@@ -65,22 +66,24 @@
             <option>OS</option>
           </select>
         </div>
-        <div class="selected-result">
-          <h3>和名タグは「 {{ selectedFactory }}_{{ selectedZone }}_p3_001_cam004_{{ selectedSubject }}_framesub_{{ selectedSide }}_PV 」です</h3>
+        <div class="result-row">
+          <div class="selected-result">
+            <h3>和名タグは「 {{ selectedFactory }}_{{ selectedZone }}_p3_001_cam004_{{ selectedSubject }}_framesub_{{ selectedSide }}_PV 」です</h3>
+          </div>
+          <button class="fixed-ok-button" 
+          :disabled="
+            !selectedCamera ||
+            !selectedRecipe ||
+            !selectedZone ||
+            !selectedSubject ||
+            !selectedSide ||
+            cameraListLoading ||
+            recipeListLoading
+          ">適用</button>
+          <!-- すべて選択or入力していないと適用ボタンをクリックできない -->
         </div>
       </div>
     </div>
-    <button class="fixed-ok-button" 
-    :disabled="
-      !selectedCamera ||
-      !selectedRecipe ||
-      !selectedZone ||
-      !selectedSubject ||
-      !selectedSide ||
-      cameraListLoading ||
-      recipeListLoading
-    ">適用</button>
-  <!-- すべて選択or入力していないと適用ボタンをクリックできない -->
   </div>
 </template>
 
@@ -265,6 +268,7 @@ export default {
   display: flex;
   align-items: center;
   gap: 4px;
+  margin-left: 48px;
 }
 .breadcrumb a {
   color: #666;
@@ -275,7 +279,7 @@ export default {
 }
 .setting-add-page {
   min-height: 100vh;
-  background: #f7f7f7;
+  background: #fff;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -291,23 +295,25 @@ export default {
   display: flex;
   align-items: center;
   width: 100%;
-  background: #fff86a;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  padding: 18px 0 18px 24px;
+  padding: 8px 0 4px 24px;
   border-radius: 0;
   box-sizing: border-box;
 }
 
 .title {
-  margin: 0;
   font-size: 2rem;
   font-weight: bold;
   color: #222;
-  background: transparent;
-  box-shadow: none;
-  padding: 0;
-  border-radius: 0;
-  flex-shrink: 0;
+  margin: 0;
+  margin-left: 48px;
+}
+
+.title-underline {
+  width: calc(100% - 96px); /* 左右に48pxずつマージン */
+  height: 7px;
+  background: #fff86a;
+  margin: 0 48px 2px 48px; /* 左右マージン48px、下8px */
+  border-radius: 2px;
 }
 
 .page-desc {
@@ -319,7 +325,7 @@ export default {
 
 .select-camera {
   text-align: left;
-  margin-left: 30px;
+  margin-left: 48px;
   margin-bottom: 50px;
 }
 .select-camera p {
@@ -346,7 +352,7 @@ button {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  margin-left: 0;
+  margin-left: 0px;
   margin-top: 0;
   margin-bottom: 0;
 }
@@ -364,7 +370,7 @@ button {
   display: flex;
   flex-direction: row;
   align-items: flex-start;
-  margin-left: 30px;
+  margin-left: 48px;
   gap: 100px;
 }
 .set-tag {
@@ -391,11 +397,37 @@ button {
   margin-bottom: 4px;
   font-size: 1rem;
 }
+
+.result-row {
+  display: flex;
+  flex-direction: column;   /* 縦並びに */
+  align-items: flex-start;  /* 左寄せ */
+  min-height: unset;
+  margin-top: 24px;
+  margin-left: 48px;
+  margin-right: 48px;
+  padding-right: 0;
+  position: static;
+}
+
+.selected-result h3 {
+  margin: 0 0 8px 0;        /* 下に余白を追加 */
+  font-size: 1.1rem;
+  font-weight: bold;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .fixed-ok-button {
-  position: fixed;
-  right: 400px;
-  bottom: 50px;
-  z-index: 100;
+  position: static;         /* 通常配置に戻す */
+  transform: none;
+  margin-left: 500px;
+  margin-top: 0;
+  width: 80px;
+  height: 38px;
+  font-size: 1.1rem;
+  font-weight: bold;
 }
 
 /* カメラとレシピの選択セクション用のスタイル */
