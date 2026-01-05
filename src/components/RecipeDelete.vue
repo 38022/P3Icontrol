@@ -5,6 +5,7 @@
         <h2 class="title">レシピ削除</h2>
         <span class="page-desc">レシピDB内のレシピIDを削除する</span>
       </div>
+      <div class="title-underline"></div>
     </div>
     <nav class="breadcrumb">
       <router-link to="/">ホーム</router-link>
@@ -46,6 +47,7 @@ export default {
   display: flex;
   align-items: center;
   gap: 4px;
+  margin-left: 48px;
 }
 .breadcrumb a {
   color: #666;
@@ -56,7 +58,7 @@ export default {
 }
 .recipe-delete-page {
   min-height: 100vh;
-  background: #f7f7f7;
+  background: #fff;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -72,23 +74,25 @@ export default {
   display: flex;
   align-items: center;
   width: 100%;
-  background: #fff86a;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  padding: 18px 0 18px 24px;
+  padding: 8px 0 4px 24px;
   border-radius: 0;
   box-sizing: border-box;
 }
 
 .title {
-  margin: 0;
   font-size: 2rem;
   font-weight: bold;
   color: #222;
-  background: transparent;
-  box-shadow: none;
-  padding: 0;
-  border-radius: 0;
-  flex-shrink: 0;
+  margin: 0;
+  margin-left: 48px;
+}
+
+.title-underline {
+  width: calc(100% - 96px); /* 左右に48pxずつマージン */
+  height: 7px;
+  background: #fff86a;
+  margin: 0 48px 2px 48px; /* 左右マージン48px、下8px */
+  border-radius: 2px;
 }
 
 .page-desc {
