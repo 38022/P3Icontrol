@@ -61,7 +61,7 @@
         <label>ContourTh：</label>
         <input v-model.number="contourTh" type="number" min="0"/>
       </div>
-      <button>追加</button>
+      <button class="add-btn">追加</button>
     </div>
   </div>
 </template>
@@ -105,7 +105,7 @@ export default {
 }
 .recipe-add-page {
   min-height: 100vh;
-  background: #f7f7f7;
+  background: #fff;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -178,6 +178,12 @@ export default {
   margin-top: 10px;
   gap: 10px;
 }
+
+.select-algo select {
+  width: 200px;
+  height: 30px;
+  font-size: 1.2rem;
+}
 .rectX input,
 .rectY input,
 .rectW input,
@@ -186,5 +192,19 @@ export default {
 .thresh input,
 .contourTh input {
   width: 50px;
+  height: 30px;
+  font-size: 1.2rem;
 }
+
+.edit-recipe button {
+  width: 80px;      
+  height: 30px;      
+  font-size: 1rem; /* 文字サイズも調整 */
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 12px;
+  margin-left: 360px;
+  transition: background 0.2s;
+}
+
 </style>
