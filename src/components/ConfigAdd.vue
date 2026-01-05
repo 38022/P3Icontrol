@@ -66,6 +66,15 @@
             <option>OS</option>
           </select>
         </div>
+        <div class="memo-area">
+          <label for="memo">メモ：</label>
+          <textarea
+            id="memo"
+            v-model="memo"
+            rows="3"
+            placeholder="コメントを入力してください（任意）"
+          ></textarea>
+        </div>
         <div class="result-row">
           <div class="selected-result">
             <h3>和名タグは「 {{ selectedFactory }}_{{ selectedZone }}_p3_001_cam004_{{ selectedSubject }}_framesub_{{ selectedSide }}_PV 」です</h3>
@@ -105,6 +114,7 @@ export default {
       selectedSubject: '',
       subjectsList: ['テンター出ツレ', 'テンター入り'],
       selectedSide: '',
+      memo: '',
       apiBaseUrl: 'http://localhost:3000/api' // APIのベースURL（実際のURLに変更）
     }
   },
@@ -396,6 +406,26 @@ button {
 .set-tag label {
   margin-bottom: 4px;
   font-size: 1rem;
+}
+
+.memo-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-bottom: 16px;
+  width: 100%;
+}
+.memo-area label {
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+.memo-area textarea {
+  width: 300px;
+  font-size: 1rem;
+  padding: 6px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  resize: vertical;
 }
 
 .result-row {
