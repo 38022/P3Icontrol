@@ -95,7 +95,7 @@
           <a href="http://10.105.35.74:23345/" target="_blank" rel="noopener" class="menu-item-link">
             <button class="menu-item editor-active">
               <img src="@/assets/editor_icon.png" alt="レシピエディタ" />
-              <span>レシピエディタ</span>
+              <span>レシピエディタ ↗</span>
             </button>
           </a>
         </div>
@@ -240,7 +240,7 @@ export default {
 <style scoped>
 :global(html), :global(body) {
   height: 100%;
-  background: #f7f7f7;
+  background: #fff;
   margin: 0;
   padding: 0;
 }
@@ -285,7 +285,7 @@ export default {
 
 .home-page {
   /* padding-top: 64px; .headerの高さに合わせて調整 */
-  background: #f7f7f7;
+  background: #fff;
   min-height: 100vh;
 }
 
@@ -322,7 +322,7 @@ export default {
   align-items: center;
   width: 140px;
   height: 140px;
-  background: #fff;
+  background: #fffbe0;
   border-radius: 24px;
   box-shadow: 0 2px 8px rgba(0,0,0,0.06);
   justify-content: center;
@@ -340,7 +340,7 @@ export default {
 
 .menu-item:hover {
   box-shadow: 0 4px 16px rgba(0,0,0,0.12);
-  background: #fffbe0;
+  background: #fff196;
 }
 
 .menu-item.editor-active:hover {
@@ -361,7 +361,7 @@ export default {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  background: #f7f7f7;
+  background: #fff;
   box-sizing: border-box;
 }
 
@@ -392,7 +392,7 @@ export default {
 }
 .status-table {
   border-collapse: collapse;
-  background: #fff;
+  background: #f7f7f7;
   min-width: 0;
   width: 100%;
   table-layout: fixed;
@@ -409,7 +409,7 @@ export default {
 }
 .status-table .line-label {
   font-weight: bold;
-  background: #fff;
+  background: #f7f7f7;
   min-width: 50px;
   width: 50px;
 }
