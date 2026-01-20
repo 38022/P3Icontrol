@@ -28,11 +28,11 @@
         </thead>
         <tbody>
           <tr v-for="(row, i) in recipeList" :key="i">
-            <td>{{ row.no }}</td>
+            <td>{{ i + 1 }}</td>
             <td>{{ row.recipeId }}</td>
-            <td>{{ row.camera }}</td>
+            <td>{{ row.vmsCameraName }}</td>
             <td>{{ row.editDate }}</td>
-            <td>{{ row.createDate }}</td>
+            <td>{{ row.createdAt }}</td>
             <!-- <td>
               <router-link
               to="/recipePage/recipeChange">編集</router-link>
@@ -62,29 +62,44 @@ export default {
   data() {
     return {
       recipeList: [
-        {
-          no: '1',
-          recipeId: 'recipe_id3',
-          camera: 'CAM1',
-          editDate: '2025/08/01 12:00',
-          createDate: '2025/07/22 12:00'
-        },
-        {
-          no: '2',
-          recipeId: null,
-          camera: 'CAM2',
-          editDate: '2025/08/01 12:00',
-          createDate: '2025/07/22 12:00'
-        },
-        {
-          no: '3',
-          recipeId: 'recipe_id5',
-          camera: null,
-          editDate: '2025/08/01 12:00',
-          createDate: '2025/07/22 12:00'
-        }
+        // {
+        //   no: '1',
+        //   recipeId: 'recipe_id3',
+        //   camera: 'CAM1',
+        //   editDate: '2025/08/01 12:00',
+        //   createDate: '2025/07/22 12:00'
+        // },
+        // {
+        //   no: '2',
+        //   recipeId: null,
+        //   camera: 'CAM2',
+        //   editDate: '2025/08/01 12:00',
+        //   createDate: '2025/07/22 12:00'
+        // },
+        // {
+        //   no: '3',
+        //   recipeId: 'recipe_id5',
+        //   camera: null,
+        //   editDate: '2025/08/01 12:00',
+        //   createDate: '2025/07/22 12:00'
+        // }
       ]
       }
+  },
+  mounted() {
+    this.fetchRecipeList();
+  },
+  methods: {
+    async fetchRecipeList() {
+      try {
+        const response = await fetch('/api/recipes');
+        const data = await response.json();
+        // 必要に応じてデータ整形
+        this.recipeList = data;
+      } catch (error) {
+        console.error('レシピリストの取得に失敗しました', error);
+      }
+    }
   }
 }
 </script>
