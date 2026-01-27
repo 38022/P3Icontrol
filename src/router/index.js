@@ -54,7 +54,12 @@ const routes = [
   { path: '/log', component: SystemLog },
   { path: '/recipePage', component: RecipePage },
   { path: '/recipePage/recipeAdd', component: RecipeAdd },
-  { path: '/recipePage/recipeDelete', component: RecipeDelete },
+  {
+    path: '/recipeDelete/:recipeId',
+    name: 'RecipeDelete',
+    component: RecipeDelete,
+    props: true
+  },
   { path: '/tagPage', component: TagPage },
   { path: '/tagPage/history', component: TagHistory },
   { path: '/tagPage/delete', component: TagDelete },

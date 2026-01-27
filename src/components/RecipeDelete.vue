@@ -15,7 +15,7 @@
       <span>レシピ削除</span>
     </nav>
     <div class="display-recipe">
-      <h3>レシピID:recipe_id5</h3>
+      <h3>レシピID:{{ recipeId }}</h3>
       <p>Rect.X:100</p>
       <p>Rect.Y:100</p>
       <p>Rect.W:100</p>
@@ -31,9 +31,25 @@
 <script>
 export default {
   name: 'RecipeDelete',
+  props: {
+    recipeId: {
+      type: String,
+      required: true
+    }
+  },
   methods: {
-    onDelete() {
-      alert('本当に削除しますか？');
+    async onDelete() {
+      if (!confirm('本当に削除しますか？')) return;
+      try {
+        const response = await fetch(`/api/recipes/${this.recipeId}`, {
+          method: 'DELETE'
+        });
+        if (!response.ok) throw new Error('削除に失敗しました');
+        alert('削除しました');
+        // 必要ならページ遷移やリスト更新など
+      } catch (e) {
+        alert(e.message);
+      }
     }
   }
 }

@@ -89,7 +89,8 @@ export default {
       rectH: 50,
       angle: 0,
       thresh: 0,
-      contourTh: 0
+      contourTh: 0,
+      comment: ''
     }
   },
   methods: {
@@ -233,6 +234,25 @@ export default {
   width: 50px;
   height: 30px;
   font-size: 1.2rem;
+}
+
+.comment-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+}
+.comment-area label {
+  font-size: 1rem;
+  margin-bottom: 4px;
+}
+.comment-area textarea {
+  width: 300px;
+  font-size: 1rem;
+  padding: 6px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  resize: vertical;
 }
 
 .edit-recipe button {
