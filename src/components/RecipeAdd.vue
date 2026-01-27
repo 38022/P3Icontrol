@@ -61,7 +61,16 @@
         <label>ContourTh：</label>
         <input v-model.number="contourTh" type="number" min="0"/>
       </div>
-      <button class="add-btn">追加</button>
+      <div class="comment-area">
+        <label for="comment">コメント：</label>
+        <textarea
+          id="comment"
+          v-model="comment"
+          rows="3"
+          placeholder="任意でコメントを入力"
+        ></textarea>
+      </div>
+      <button class="add-btn" @click="addRecipe">追加</button>
     </div>
   </div>
 </template>
@@ -81,6 +90,36 @@ export default {
       angle: 0,
       thresh: 0,
       contourTh: 0
+    }
+  },
+  methods: {
+    async addRecipe() {
+      const payload = {
+        algoId: this.selectedAlgo,         // 画像処理手法
+        vmsCameraId: this.selectedCamera,  // カメラ
+        recipeJson: {
+          rectX: this.rectX,
+          rectY: this.rectY,
+          rectW: this.rectW,
+          rectH: this.rectH,
+          angle: this.angle,
+          thresh: this.thresh,
+          contourTh: this.contourTh
+        },
+        comment: this.comment // 必要ならコメント欄を追加してv-modelでバインド
+      };
+      try {
+        const response = await fetch('/api/recipes', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) throw new Error('登録に失敗しました');
+        alert('レシピを追加しました');
+        // 必要なら入力値リセットやページ遷移など
+      } catch (e) {
+        alert(e.message);
+      }
     }
   }
 }
