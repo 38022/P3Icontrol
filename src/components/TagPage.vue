@@ -24,19 +24,16 @@
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(row, i) in tagList" :key="i">
-            <td>{{ row.no }}</td>
-            <td>{{ row.tag }}</td>
-            <td>{{ row.camera }}</td>
-            <td>{{ row.editDate }}</td>
+          <tr v-for="(row, i) in tagList" :key="row.tagId">
+            <td>{{ i + 1 }}</td>
+            <td>{{ row.tagName }}</td>
+            <td>{{ row.cameraId }}</td>
+            <td>{{ row.lastOutputAt }}</td>
             <td>{{ row.createDate }}</td>
             <td>
-              <!-- cameraがnullなら有効、recipeIdがnullなら無効 -->
               <router-link
-                v-if="row.camera === null"
                 to="/tagPage/delete"
               >削除</router-link>
-              <span v-else style="color: #ccc; pointer-events: none; cursor: default;">削除</span>
             </td>
             <td>
               <router-link to="/tagPage/history">編集履歴</router-link>
@@ -53,32 +50,42 @@ export default {
   name: 'TagPage',
   data() {
     return {
-      tagList: [
-        {
-          no: '1',
-          tag: 'l5_b_p3 _005 _cam001_テンター出ツレ_framesub_OS_pv',
-          camera: 'CAM1',
-          editDate: '2025/08/01 12:00',
-          createDate: '2025/07/22 12:00'
-        },
-        {
-          no: '2',
-          tag: 'l5_b_p3 _005 _cam001_テンター入り_framesub_OS_pv',
-          camera: 'CAM2',
-          editDate: '2025/08/01 12:00',
-          createDate: '2025/07/22 12:00'
-        },
-        {
-          no: '3',
-          tag: 'l5_b_p3 _006 _cam001_テンター入り_framesub_OS_pv',
-          camera: null,
-          editDate: '2025/08/01 12:00',
-          createDate: '2025/07/22 12:00'
-        }
-      ]
-      }
+      tagList: []
     }
+  },
+  async mounted() {
+    try {
+      const response = await fetch('/api/tags');
+      if (!response.ok) throw new Error('タグ一覧の取得に失敗しました');
+      const data = await response.json();
+      this.tagList = data;
+    } catch (e) {
+      alert(e.message);
+    }
+  }
 }
+
+        // {
+        //   no: '1',
+        //   tag: 'l5_b_p3 _005 _cam001_テンター出ツレ_framesub_OS_pv',
+        //   camera: 'CAM1',
+        //   editDate: '2025/08/01 12:00',
+        //   createDate: '2025/07/22 12:00'
+        // },
+        // {
+        //   no: '2',
+        //   tag: 'l5_b_p3 _005 _cam001_テンター入り_framesub_OS_pv',
+        //   camera: 'CAM2',
+        //   editDate: '2025/08/01 12:00',
+        //   createDate: '2025/07/22 12:00'
+        // },
+        // {
+        //   no: '3',
+        //   tag: 'l5_b_p3 _006 _cam001_テンター入り_framesub_OS_pv',
+        //   camera: null,
+        //   editDate: '2025/08/01 12:00',
+        //   createDate: '2025/07/22 12:00'
+        // }
 </script>
 
 <style scoped>
@@ -193,7 +200,7 @@ button {
   border: 1px solid #888;
   padding: 8px 12px;
   text-align: center;
-  background: #f7f7f7; 
+  background: #fff; 
   font-size: 1rem;
 }
 
