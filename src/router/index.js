@@ -62,7 +62,12 @@ const routes = [
   },
   { path: '/tagPage', component: TagPage },
   { path: '/tagPage/history', component: TagHistory },
-  { path: '/tagPage/delete', component: TagDelete },
+  {
+    path: '/tagPage/delete/:tagName',
+    name: 'TagDelete',
+    component: TagDelete,
+    props: true
+  },
   { path: '/statusPage', component: StatusPage }
 ]
 

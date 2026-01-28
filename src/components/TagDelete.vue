@@ -16,7 +16,7 @@
     </nav>
     <div class="display-tag">
       <!-- ★タグ操作画面からとってくる -->
-      <h3>タグ名：l1_b_p3 _005 _cam001_テンター出ツレ_framesub_OS_pv</h3>
+      <h3>タグ名：{{ tagName }}</h3>
     </div>
     <button @click="onDelete">削除</button>
   </div>
@@ -25,9 +25,25 @@
 <script>
 export default {
   name: 'TagDelete',
+  props: {
+    tagName: {
+      type: String,
+      required: true
+    }
+  },
   methods: {
-    onDelete() {
-      alert('本当に削除しますか？');
+    async onDelete() {
+      if (!confirm('本当に削除しますか？')) return;
+      try {
+        const response = await fetch(`/api/tags/${this.tagId}`, {
+          method: 'DELETE'
+        });
+        if (!response.ok) throw new Error('削除に失敗しました');
+        alert('削除しました');
+        // 必要ならページ遷移やリスト更新など
+      } catch (e) {
+        alert(e.message);
+      }
     }
   }
 }

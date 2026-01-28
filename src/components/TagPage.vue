@@ -32,8 +32,10 @@
             <td>{{ row.createDate }}</td>
             <td>
               <router-link
-                to="/tagPage/delete"
-              >削除</router-link>
+                :to="{ name: 'TagDelete', params: { tagName: row.tagName } }"
+              >
+                削除
+              </router-link>
             </td>
             <td>
               <router-link to="/tagPage/history">編集履歴</router-link>
