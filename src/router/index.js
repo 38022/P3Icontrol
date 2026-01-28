@@ -55,7 +55,7 @@ const routes = [
   { path: '/recipePage', component: RecipePage },
   { path: '/recipePage/recipeAdd', component: RecipeAdd },
   {
-    path: '/recipeDelete/:recipeId',
+    path: '/recipePage/recipeDelete/:recipeId',
     name: 'RecipeDelete',
     component: RecipeDelete,
     props: true

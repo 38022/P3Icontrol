@@ -40,11 +40,14 @@
             <td>
               <!-- cameraがnullなら有効、recipeIdがnullなら無効 -->
               <button
-                v-if="row.camera === null && row.recipeId !== null"
                 @click="goToDelete(row.recipeId)"
               >削除</button>
-              <span v-else-if="row.recipeId === null" style="color: #ccc; pointer-events: none; cursor: default;">削除</span>
-              <span v-else style="color: #ccc; pointer-events: none; cursor: default;">削除</span>
+              <!-- <button
+                v-if="row.camera === null && row.recipeId !== null"
+                @click="goToDelete(row.recipeId)"
+              >削除</button> -->
+              <!-- <span v-else-if="row.recipeId === null" style="color: #ccc; pointer-events: none; cursor: default;">削除</span>
+              <span v-else style="color: #ccc; pointer-events: none; cursor: default;">削除</span> -->
             </td>
             <!-- <td>
               <router-link to="/recipePage/recipeHistory">編集履歴</router-link>
@@ -101,10 +104,16 @@ export default {
         console.error('レシピリストの取得に失敗しました', error);
       }
     },
+    // goToDelete(recipeId) {
+    //   // 削除処理のロジックをここに実装
+    //   console.log('削除するレシピID:', recipeId);
+    //   // 例: モーダルを表示する、または削除APIを呼び出すなど
+    // }
     goToDelete(recipeId) {
-      // 削除処理のロジックをここに実装
-      console.log('削除するレシピID:', recipeId);
-      // 例: モーダルを表示する、または削除APIを呼び出すなど
+      this.$router.push({
+        name: 'RecipeDelete',
+        params: { recipeId }
+      });
     }
   }
 }

@@ -16,13 +16,15 @@
     </nav>
     <div class="display-recipe">
       <h3>レシピID:{{ recipeId }}</h3>
-      <p>Rect.X:100</p>
-      <p>Rect.Y:100</p>
-      <p>Rect.W:100</p>
-      <p>Rect.H:150</p>
-      <p>Angle:0</p>
-      <p>Thresh:20</p>
-      <p>ContourTh：100</p>
+      <p>IsSubBG: {{ recipeJson.IsSubBG }}</p>
+      <p>Rect.X: {{ recipeJson.ROI?.Rect?.X }}</p>
+      <p>Rect.Y: {{ recipeJson.ROI?.Rect?.Y }}</p>
+      <p>Rect.W: {{ recipeJson.ROI?.Rect?.W }}</p>
+      <p>Rect.H: {{ recipeJson.ROI?.Rect?.H }}</p>
+      <p>Angle: {{ recipeJson.ROI?.Angle }}</p>
+      <p>Thresh: {{ recipeJson.ROI?.Thresh }}</p>
+      <p>ContourTh: {{ recipeJson.ROI?.ContourTh }}</p>
+      <p>Mode: {{ recipeJson.Mode }}</p>
     </div>
     <button @click="onDelete">削除</button>
   </div>
@@ -35,6 +37,21 @@ export default {
     recipeId: {
       type: String,
       required: true
+    }
+  },
+  data() {
+    return {
+      recipeJson: {}
+    }
+  },
+  async mounted() {
+    try {
+      const response = await fetch(`/api/recipes/${this.recipeId}`);
+      if (!response.ok) throw new Error('取得に失敗しました');
+      const data = await response.json();
+      this.recipeJson = data.recipeJson || {};
+    } catch (e) {
+      alert(e.message);
     }
   },
   methods: {
