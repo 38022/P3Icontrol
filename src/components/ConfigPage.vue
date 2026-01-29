@@ -69,18 +69,19 @@
               <label class="toggle-switch">
                 <input
                   type="checkbox"
-                  :checked="isStatusEnabled(row.status)"
+                  :checked="isStatusEnabled(row.editLocked)"
                   @change="updateStatus(row, $event.target.checked)"
                 />
                 <span class="slider"></span>
               </label>
             </td>
-            <td>{{ row.no }}</td>
+            <td>{{ i + 1 }}</td>
             <td>
+              <!-- カメラ名リンク -->
               <router-link
-                :to="{ name: 'CameraInfo', params: { no: row.no, camera: encodeURIComponent(row.camera), tag: encodeURIComponent(row.tag), recipeId: encodeURIComponent(row.recipeId) } }"
+                :to="{ name: 'CameraInfo', params: { no: row.no, camera: encodeURIComponent(row.vmsCameraName), tag: encodeURIComponent(row.tag), recipeId: encodeURIComponent(row.recipeId) } }"
               >
-                {{ row.camera }}
+                {{ row.vmsCameraName }}
               </router-link>
             </td>
             <td>
@@ -91,10 +92,11 @@
               </router-link>
             </td>
             <td>
+              <!-- タグ名リンク（複数タグの場合） -->
               <template v-if="Array.isArray(row.tag)">
                 <div v-for="(t, idx) in row.tag" :key="idx">
                   <router-link
-                    :to="{ name: 'TagInfo', params: { no: row.no, camera: encodeURIComponent(row.camera), tag: encodeURIComponent(row.tag), recipeId: encodeURIComponent(row.recipeId) } }"
+                    :to="{ name: 'TagInfo', params: { no: row.no, camera: encodeURIComponent(row.vmsCameraName), tag: encodeURIComponent(t), recipeId: encodeURIComponent(row.recipeId) } }"
                   >
                     {{ t }}
                   </router-link>
@@ -102,7 +104,7 @@
               </template>
               <template v-else>
                 <router-link
-                  :to="{ name: 'TagInfo', params: { no: row.no, camera: encodeURIComponent(row.camera), tag: encodeURIComponent(row.tag), recipeId: encodeURIComponent(row.recipeId) } }"
+                  :to="{ name: 'TagInfo', params: { no: row.no, camera: encodeURIComponent(row.vmsCameraName), tag: encodeURIComponent(row.tag), recipeId: encodeURIComponent(row.recipeId) } }"
                 >
                   {{ row.tag }}
                 </router-link>
@@ -112,18 +114,18 @@
             <td>{{ row.createdAt }}</td>
             <td>{{ row.status }}</td>
             <td>
+              <!-- 編集・削除リンク -->
               <router-link
               :to="{ name: 'ConfigEdit',
               params: { no: row.no,
-              camera: encodeURIComponent(row.camera),
+              camera: encodeURIComponent(row.vmsCameraName),
               tag: encodeURIComponent(row.tag),
               recipeId: encodeURIComponent(row.recipeId)
               } }">編集</router-link>
-            </td>
-            <td>
-              <router-link :to="{ name: 'ConfigDelete',
+              <router-link
+              :to="{ name: 'ConfigDelete',
               params: { no: row.no,
-              camera: encodeURIComponent(row.camera),
+              camera: encodeURIComponent(row.vmsCameraName),
               tag: encodeURIComponent(row.tag),
               recipeId: encodeURIComponent(row.recipeId)
               } }">削除</router-link>
@@ -145,77 +147,40 @@ export default {
     return {
       tableDataMap: [],
       loading: false,
-      apiBaseUrl: 'http://localhost:3000/api', // APIのベースURL（実際のURLに変更）
-      refreshInterval: null
     }
   },
   async mounted() {
-    // ページマウント時にデータを取得
-    await this.loadConfigData();
-    
-    // 定期的にデータを更新（60秒間隔）
-    this.refreshInterval = setInterval(() => {
-      this.loadConfigData();
-    }, 60000);
-  },
-  beforeUnmount() {
-    // コンポーネント破棄時にタイマーをクリア
-    if (this.refreshInterval) {
-      clearInterval(this.refreshInterval);
-    }
+    await this.fetchConfigList();
   },
   methods: {
-    // 設定データをAPIから取得
-    async loadConfigData() {
+    async fetchConfigList() {
+      this.loading = true;
       try {
-        this.loading = true;
-        
-        // APIエンドポイントを呼び出し
-        const response = await fetch(`${this.apiBaseUrl}/configs`, {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            // 必要に応じて認証ヘッダーを追加
-            // 'Authorization': `Bearer ${this.authToken}`
-          }
-        });
-        
-        if (response.ok) {
-          const data = await response.json();
-          this.tableDataMap = this.formatApiData(data);
-        } else {
-          console.error('設定データの取得に失敗:', response.status, response.statusText);
-          // エラー時は現在のサンプルデータを使用
-          this.loadSampleData();
-        }
-      } catch (error) {
-        console.error('API通信エラー:', error);
-        // エラー時は現在のサンプルデータを使用
-        this.loadSampleData();
+        const response = await fetch('/api/configs');
+        if (!response.ok) throw new Error('取得に失敗しました');
+        const data = await response.json();
+        this.tableDataMap = data.map((item, i) => ({
+          id: item.configId || i + 1,
+          no: i + 1,
+          camera: item.vmsCameraName || '',
+          recipeId: item.recipeId || '',
+          tag: Array.isArray(item.tags) && item.tags.length > 0 ? item.tags[0].tagName : '',
+          updatedAt: this.formatDateTime(item.updatedAt),
+          createdAt: this.formatDateTime(item.createdAt),
+          status: item.configState === 0 ? '正常' : '異常',
+          editLocked: item.editLocked
+        }));
+      } catch (e) {
+        alert(e.message);
       } finally {
         this.loading = false;
       }
     },
-    
-    // APIレスポンスデータをテーブル用に変換
-    formatApiData(apiData) {
-      return apiData.map((item, index) => ({
-        id: item.id || index + 1, // API側でIDを提供する想定
-        enabled: item.enabled || '有効',
-        no: item.no || index + 1,
-        tag: item.tag || item.tagName || '', // APIのフィールド名に応じて調整
-        recipeId: item.recipeId || item.recipe_id || '',
-        camera: item.camera || item.cameraName || '',
-        updatedAt: this.formatDateTime(item.updatedAt || item.updated_at),
-        createdAt: this.formatDateTime(item.createdAt || item.created_at),
-        status: item.status || '正常'
-      }));
+    async refreshData() {
+      await this.fetchConfigList();
     },
-    
-    // 日時フォーマット
     formatDateTime(dateString) {
       if (!dateString) return '';
-      
       try {
         const date = new Date(dateString);
         return date.toLocaleString('ja-JP', {
@@ -225,116 +190,18 @@ export default {
           hour: '2-digit',
           minute: '2-digit'
         }).replace(/\//g, '/');
-      } catch (error) {
-        console.warn('日時の変換に失敗:', dateString);
+      } catch {
         return dateString;
       }
     },
-    
-    // サンプルデータをロード（API未対応時のフォールバック）
-    loadSampleData() {
-      this.tableDataMap = [
-        {
-          id: 1,
-          enabled: '有効',
-          no: 1,
-          tag: 'l5_b_p3 _005 _cam001_テンター出ツレ_framesub_OS_pv',
-          recipeId: 'recipe_id1',
-          camera: '2SLシューターカメラDS',
-          updatedAt: '2025/7/31 0:00',
-          createdAt: '2025/7/30 12:00',
-          status: '正常'
-        },
-        {
-          id: 2,
-          enabled: '無効',
-          no: 2,
-          tag: [
-            'l5_b_p3 _005 _cam001_テンター入り_framesub_OS_pv'
-          ],
-          recipeId: 'recipe_id2',
-          camera: '2SL配管カメラDS',
-          updatedAt: '2025/8/1 0:00',
-          createdAt: '2025/7/31 12:00',
-          status: '無効'
-        },
-        {
-          id: 3,
-          enabled: '有効',
-          no: 3,
-          tag: 'l5_b_p3 _005 _cam001_遮断室DS_framesub_OS_pv',
-          recipeId: 'recipe_id3',
-          camera: '2SL配管カメラOS',
-          updatedAt: '2025/8/1 0:00',
-          createdAt: '2025/7/31 12:00',
-          status: 'エラー'
-        }
-      ];
+    isStatusEnabled(editLocked) {
+      // editLockedがtrueなら有効、falseなら無効
+      return !!editLocked;
     },
-    
-    // 手動でデータを更新
-    async refreshData() {
-      await this.loadConfigData();
-    },
-    
-    // ステータス変更をAPIに送信
-    async updateStatusAPI(configId, newStatus) {
-      try {
-        const response = await fetch(`${this.apiBaseUrl}/configs/${configId}/status`, {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            status: newStatus
-          })
-        });
-        
-        if (!response.ok) {
-          console.error('ステータス更新に失敗:', response.status);
-          return false;
-        }
-        
-        return true;
-      } catch (error) {
-        console.error('ステータス更新API通信エラー:', error);
-        return false;
-      }
-    },
-
-    // ステータスがON状態（有効/正常/エラー）かどうかを判定
-    isStatusEnabled(status) {
-      return status === '有効' || status === '正常' || status === 'エラー';
-    },
-    
-    // トグルボタンの変更に応じてステータスを更新
-    async updateStatus(row, isChecked) {
-      const oldStatus = row.status;
-      
-      if (isChecked) {
-        // トグルがONの場合
-        if (row.status === '無効') {
-          row.status = '正常'; // 無効から正常に変更
-        }
-        // 既にエラーや正常の場合はそのまま
-      } else {
-        // トグルがOFFの場合は無効に設定
-        row.status = '無効';
-      }
-      
-      // enabled プロパティも同期（既存コードとの互換性のため）
-      row.enabled = this.isStatusEnabled(row.status) ? '有効' : '無効';
-      
-      // APIにステータス変更を送信
-      if (row.id) {
-        const success = await this.updateStatusAPI(row.id, row.status);
-        if (!success) {
-          // API呼び出しが失敗した場合は元に戻す
-          row.status = oldStatus;
-          row.enabled = this.isStatusEnabled(oldStatus) ? '有効' : '無効';
-          alert('ステータスの更新に失敗しました');
-        }
-      }
+    updateStatus(row, checked) {
+      // 必要に応じてAPI連携を追加
+      row.editLocked = checked;
+      // 例: await fetch(`/api/configs/${row.id}/lock`, { method: 'POST', body: JSON.stringify({ editLocked: checked }) })
     }
   }
 }
