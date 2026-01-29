@@ -79,16 +79,13 @@
           <div class="selected-result">
             <h3>和名タグは「 {{ selectedFactory }}_{{ selectedZone }}_p3_001_cam004_{{ selectedSubject }}_framesub_{{ selectedSide }}_PV 」です</h3>
           </div>
-          <button class="fixed-ok-button" 
-          :disabled="
-            !selectedCamera ||
-            !selectedRecipe ||
-            !selectedZone ||
-            !selectedSubject ||
-            !selectedSide ||
-            cameraListLoading ||
-            recipeListLoading
-          ">適用</button>
+          <button
+            class="fixed-ok-button"
+            :disabled="!selectedCamera || !selectedRecipe || !selectedZone || !selectedSubject || !selectedSide || cameraListLoading || recipeListLoading"
+            @click="onApply"
+          >
+            適用
+          </button>
           <!-- すべて選択or入力していないと適用ボタンをクリックできない -->
         </div>
       </div>
@@ -108,85 +105,55 @@ export default {
       recipeList: [],
       recipeListLoading: false,
       showAddSetting: false,
-      selectedFactory: 'L5', // L5で固定
+      selectedFactory: 'L5',
       selectedZone: '',
       zoneList: ['a', 'b'],
       selectedSubject: '',
       subjectsList: ['テンター出ツレ', 'テンター入り'],
       selectedSide: '',
-      memo: '',
-      apiBaseUrl: 'http://localhost:3000/api' // APIのベースURL（実際のURLに変更）
+      memo: ''
     }
   },
   async mounted() {
-    // ページマウント時にカメラリストとレシピリストを取得
     await Promise.all([
-      this.loadCameraList(),
-      this.loadRecipeList()
+      this.fetchCameraList(),
+      this.fetchRecipeList()
     ]);
   },
   methods: {
-    // カメラリストをAPIから取得
-    async loadCameraList() {
+    async fetchCameraList() {
+      this.cameraListLoading = true;
       try {
-        this.cameraListLoading = true;
-        
-        // APIエンドポイントを呼び出し
-        const response = await fetch(`${this.apiBaseUrl}/cameras`, {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            // 必要に応じて認証ヘッダーを追加
-            // 'Authorization': `Bearer ${this.authToken}`
-          }
-        });
-        
+        const response = await fetch('/api/vms-cameras');
         if (response.ok) {
           const data = await response.json();
           this.cameraList = this.formatCameraData(data);
         } else {
-          console.error('カメラリストの取得に失敗:', response.status, response.statusText);
-          // エラー時はサンプルデータを使用
           this.loadSampleCameraData();
         }
-      } catch (error) {
-        console.error('カメラリストAPI通信エラー:', error);
-        // エラー時はサンプルデータを使用
+      } catch (e) {
         this.loadSampleCameraData();
       } finally {
         this.cameraListLoading = false;
       }
     },
-    
-    // APIレスポンスデータをカメラリスト用に変換
     formatCameraData(apiData) {
-      // APIのレスポンス形式に応じて調整
       if (Array.isArray(apiData)) {
-        return apiData.map(camera => {
-          // カメラオブジェクトの場合
-          if (typeof camera === 'object' && camera.name) {
-            return camera.name;
-          }
-          // 文字列の場合
-          return camera.toString();
-        });
+        return apiData.map(camera =>
+          typeof camera === 'object' && camera.name ? camera.name : camera.toString()
+        );
       }
-      
-      // オブジェクトの場合（例: { cameras: [...] }）
       if (apiData.cameras && Array.isArray(apiData.cameras)) {
-        return apiData.cameras.map(camera => 
+        return apiData.cameras.map(camera =>
           typeof camera === 'object' ? camera.name : camera.toString()
         );
       }
-      
       return [];
     },
-    
-    // サンプルカメラデータをロード（API未対応時のフォールバック）
     loadSampleCameraData() {
       this.cameraList = [
         '2SLシューターカメラDS',
-        '2SL配管カメラDS', 
+        '2SL配管カメラDS',
         '2SL配管カメラOS',
         '3SL配管DS',
         '3SL配管OS',
@@ -194,64 +161,37 @@ export default {
         'テンター入り'
       ];
     },
-    
-    // レシピリストをAPIから取得
-    async loadRecipeList() {
+    async fetchRecipeList() {
+      this.recipeListLoading = true;
       try {
-        this.recipeListLoading = true;
-        
-        // APIエンドポイントを呼び出し
-        const response = await fetch(`${this.apiBaseUrl}/recipes`, {
-          method: 'GET',
-          headers: {
-            'Content-Type': 'application/json',
-            // 必要に応じて認証ヘッダーを追加
-            // 'Authorization': `Bearer ${this.authToken}`
-          }
-        });
-        
+        const response = await fetch('/api/recipes');
         if (response.ok) {
           const data = await response.json();
           this.recipeList = this.formatRecipeData(data);
         } else {
-          console.error('レシピリストの取得に失敗:', response.status, response.statusText);
-          // エラー時はサンプルデータを使用
           this.loadSampleRecipeData();
         }
-      } catch (error) {
-        console.error('レシピリストAPI通信エラー:', error);
-        // エラー時はサンプルデータを使用
+      } catch (e) {
         this.loadSampleRecipeData();
       } finally {
         this.recipeListLoading = false;
       }
     },
-    
-    // APIレスポンスデータをレシピリスト用に変換
     formatRecipeData(apiData) {
-      // APIのレスポンス形式に応じて調整
+      // 配列で返ってくる場合
       if (Array.isArray(apiData)) {
-        return apiData.map(recipe => {
-          // レシピオブジェクトの場合
-          if (typeof recipe === 'object' && recipe.id) {
-            return recipe.id;
-          }
-          // 文字列の場合
-          return recipe.toString();
-        });
-      }
-      
-      // オブジェクトの場合（例: { recipes: [...] }）
-      if (apiData.recipes && Array.isArray(apiData.recipes)) {
-        return apiData.recipes.map(recipe => 
-          typeof recipe === 'object' ? recipe.id : recipe.toString()
+        return apiData.map(recipe =>
+          typeof recipe === 'object' && recipe.recipeId ? recipe.recipeId : recipe.toString()
         );
       }
-      
+      // { recipes: [...] } の場合
+      if (apiData.recipes && Array.isArray(apiData.recipes)) {
+        return apiData.recipes.map(recipe =>
+          typeof recipe === 'object' ? recipe.recipeId : recipe.toString()
+        );
+      }
       return [];
     },
-    
-    // サンプルレシピデータをロード（API未対応時のフォールバック）
     loadSampleRecipeData() {
       this.recipeList = [
         'recipe_id1',
@@ -261,13 +201,39 @@ export default {
         'recipe_id5'
       ];
     },
-    
     onSelectCamera() {
       this.showAddSetting = true;
+    },
+    async onApply() {
+      // POSTするデータをAPI仕様に合わせて組み立て
+      const payload = {
+        recipeId: this.selectedRecipe,
+        tags: [
+          {
+            algoOutputKey: "a", // 必要に応じて値をセット
+            pos: this.selectedZone,
+            subject: this.selectedSubject,
+            isDs: this.selectedSide === 'DS'
+          }
+        ],
+        state: "inactive",
+        comment: this.memo
+      };
+      try {
+        const response = await fetch('/api/configs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) throw new Error('登録に失敗しました');
+        alert('処理構成を追加しました');
+        // 必要なら入力値リセットやページ遷移など
+      } catch (e) {
+        alert(e.message);
+      }
     }
   }
 }
-
 </script>
 
 <style scoped>
