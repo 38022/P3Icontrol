@@ -19,20 +19,44 @@ import StatusPage from '../components/StatusPage.vue'
 
 const routes = [
   { path: '/', component: HomePage },
-  { path: '/configDelete/:no/:tag/:camera/:recipeId',
+  {
+    path: '/configDelete/:configId/:no/:tag/:camera/:recipeId',
     name: 'ConfigDelete',
     component: ConfigDelete,
-    props: route => ({ no: route.params.no, tag: route.params.tag, camera: route.params.camera, recipeId: route.params.recipeId })
-   },
+    props: route => ({
+      configId: route.params.configId,
+      no: route.params.no,
+      tag: route.params.tag,
+      camera: route.params.camera,
+      recipeId: route.params.recipeId
+    })
+  },
   { path: '/configPage', component: ConfigPage },
   {
-    path: '/configEdit/:no/:tag/:camera/:recipeId',
+    path: '/configEdit/:configId/:no/:tag/:camera/:recipeId',
     name: 'ConfigEdit',
     component: ConfigEdit,
-    props: route => ({ no: route.params.no, tag: route.params.tag, camera: route.params.camera, recipeId: route.params.recipeId })
+    props: route => ({
+      configId: route.params.configId,
+      no: route.params.no,
+      tag: route.params.tag,
+      camera: route.params.camera,
+      recipeId: route.params.recipeId
+    })
   },
   { path: '/configAdd', component: ConfigAdd },
-  { path: '/configHistory', component: ConfigHistory },
+  {
+    path: '/configHistory/:configId/:no/:tag/:camera/:recipeId',
+    name: 'ConfigHistory',
+    component: ConfigHistory,
+    props: route => ({
+      configId: route.params.configId,
+      no: route.params.no,
+      tag: route.params.tag,
+      camera: route.params.camera,
+      recipeId: route.params.recipeId
+    })
+  },
   {
     path: '/taginfo/:tag/:camera/:recipeId',
     name: 'TagInfo',

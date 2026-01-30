@@ -50,12 +50,22 @@
           </option>
         </select>
       </div>
+      <div class="memo-area">
+        <label for="memo">メモ：</label>
+        <textarea
+          id="memo"
+          v-model="memo"
+          rows="3"
+          placeholder="任意でコメントを入力"
+          style="width: 300px; font-size: 1rem; padding: 6px; border-radius: 4px; border: 1px solid #ccc; resize: vertical;"
+        ></textarea>
+      </div>
       <div class="valid-switch">
         <label for="valid-check">有効：</label>
         <input id="valid-check" type="checkbox" v-model="isValid" />
       </div>
     </div>
-    <button>適用</button>
+    <button @click="onApply">適用</button>
   </div>
 </template>
 
@@ -65,19 +75,51 @@ export default {
   data() {
     return {
       selectedRecipe: '',
-      recipeList:['recipe_id1', 'recipe_id2'],
+      recipeList: [],
       isValid: false,
-      subjectChanged: false,
-      selectedSubject: '',
-      subjectList:['テンター出ツレ', 'テンター入り']
+      memo: ''
     }
   },
   methods: {
-    toggleSubjectChanged() {
-      this.subjectChanged = this.subjectChanged === true ? null : true;
+    async fetchRecipeList() {
+      try {
+        const response = await fetch('/api/recipes');
+        const data = await response.json();
+        // recipeIdだけを抽出
+        this.recipeList = Array.isArray(data)
+          ? data.map(r => r.recipeId)
+          : [];
+      } catch (error) {
+        console.error('レシピリストの取得に失敗しました', error);
+        // サンプルデータ
+        this.recipeList = ['recipe_id1', 'recipe_id2'];
+      }
+    },
+    async onApply() {
+      // configIdはpropsで受け取る
+      const payload = {
+        recipeId: this.selectedRecipe,
+        comment: this.memo
+      };
+      try {
+        const response = await fetch(`/api/configs/${this.$props.configId}/recipe`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) throw new Error('更新に失敗しました');
+        alert('レシピIDを更新しました');
+        // 必要ならページ遷移やリスト更新など
+      } catch (e) {
+        alert(e.message);
+      }
     }
   },
   props: {
+    configId: {
+      type: String,
+      required: true
+    },
     tag: {
       type: String,
       required: false
@@ -101,6 +143,9 @@ export default {
     decodedRecipeId() {
       return this.recipeId ? decodeURIComponent(this.recipeId) : '';
     }
+  },
+  async mounted() {
+    await this.fetchRecipeList();
   }
 }
 </script>
@@ -202,6 +247,22 @@ export default {
   width: 200px;
   height: 30px;
   font-size: 1.2rem;
+}
+.memo-area {
+  margin-top: 16px;
+}
+.memo-area label {
+  display: block;
+  margin-bottom: 4px;
+}
+.memo-area textarea {
+  width: 100%;
+  height: 80px;
+  font-size: 1rem;
+  padding: 8px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  resize: vertical;
 }
 .valid-switch {
   margin-top: 16px;

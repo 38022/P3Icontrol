@@ -116,22 +116,45 @@
             <td>
               <!-- 編集・削除リンク -->
               <router-link
-              :to="{ name: 'ConfigEdit',
-              params: { no: row.no,
-              camera: encodeURIComponent(row.vmsCameraName),
-              tag: encodeURIComponent(row.tag),
-              recipeId: encodeURIComponent(row.recipeId)
-              } }">編集</router-link>
-              <router-link
-              :to="{ name: 'ConfigDelete',
-              params: { no: row.no,
-              camera: encodeURIComponent(row.vmsCameraName),
-              tag: encodeURIComponent(row.tag),
-              recipeId: encodeURIComponent(row.recipeId)
-              } }">削除</router-link>
+                :to="{
+                  name: 'ConfigEdit',
+                  params: {
+                    no: row.no,
+                    configId: row.configId, // ← 追加
+                    camera: encodeURIComponent(row.vmsCameraName),
+                    tag: encodeURIComponent(row.tag),
+                    recipeId: encodeURIComponent(row.recipeId)
+                  }
+                }"
+              >編集</router-link>
             </td>
             <td>
-              <router-link to="/configHistory">編集履歴</router-link>
+              <router-link
+                :to="{
+                  name: 'ConfigDelete',
+                  params: {
+                    no: row.no,
+                    configId: row.configId, // ← 追加
+                    camera: encodeURIComponent(row.vmsCameraName),
+                    tag: encodeURIComponent(row.tag),
+                    recipeId: encodeURIComponent(row.recipeId)
+                  }
+                }"
+              >削除</router-link>
+            </td>
+            <td>
+              <router-link
+                :to="{
+                  name: 'ConfigHistory',
+                  params: {
+                    no: row.no,
+                    configId: row.configId, // ← 追加
+                    camera: encodeURIComponent(row.vmsCameraName),
+                    tag: encodeURIComponent(row.tag),
+                    recipeId: encodeURIComponent(row.recipeId)
+                  }
+                }"
+              >編集履歴</router-link>
             </td>
           </tr>
         </tbody>
@@ -161,6 +184,7 @@ export default {
         const data = await response.json();
         this.tableDataMap = data.map((item, i) => ({
           id: item.configId || i + 1,
+          configId: item.configId, // ← 追加
           no: i + 1,
           camera: item.vmsCameraName || '',
           recipeId: item.recipeId || '',
