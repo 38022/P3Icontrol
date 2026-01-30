@@ -18,6 +18,15 @@
       <p>カメラ名：{{ decodedCamera }}</p>
       <p>タグ名：{{ decodedTag }}</p>
       <p>レシピID：{{ decodedRecipeId }}</p>
+      <div class="memo-area">
+        <label for="memo">メモ：</label>
+        <textarea
+          id="memo"
+          v-model="memo"
+          rows="3"
+          placeholder="任意でコメントを入力"
+        ></textarea>
+      </div>
     </div>
     <button @click="onDelete">削除</button>
   </div>
@@ -26,15 +35,29 @@
 <script>
 export default {
   name: 'ConfigDelete',
-  // data() {
-  //   return {
-  //     recipesList: ['テンター出ツレ'],
-  //     selectedRecipe: ''
-  //   }
-  // },
+  data() {
+    return {
+      memo: ''
+    }
+  },
   methods: {
-    onDelete() {
-      alert('本当に削除しますか？');
+    async onDelete() {
+      if (!confirm('本当に削除しますか？')) return;
+      try {
+        // configIdはルーティングのparamsなどで受け取る想定です
+        const configId = this.$route.params.configId;
+        const payload = { comment: this.memo };
+        const response = await fetch(`/api/configs/${configId}`, {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (!response.ok) throw new Error('削除に失敗しました');
+        alert('削除しました');
+        // 必要ならページ遷移やリスト更新など
+      } catch (e) {
+        alert(e.message);
+      }
     }
   },
   props: {
@@ -85,7 +108,7 @@ export default {
 }
 .config-delete-page {
   min-height: 100vh;
-  background: #f7f7f7;
+  background: #fff;
   display: flex;
   flex-direction: column;
   width: 100%;
@@ -157,5 +180,23 @@ button {
   padding: 4px 0;
   margin-left: 600px;
   margin-top: 32px;
+}
+.memo-area {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 8px;
+}
+.memo-area label {
+  margin-top: 4px;
+  font-size: 1rem;
+}
+.memo-area textarea {
+  width: 300px;
+  font-size: 1rem;
+  padding: 6px;
+  border-radius: 4px;
+  border: 1px solid #ccc;
+  resize: vertical;
 }
 </style>
