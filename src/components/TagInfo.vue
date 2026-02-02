@@ -16,7 +16,7 @@
     </nav>
     <div class="display-info">
       <p>和名タグ名：{{ decodedTag }}</p>
-      <p>英名タグ名：</p>
+      <p>英名タグ名：{{ tagDetail?.fulicoTagName || '' }}</p>
       <p>
         紐づいたカメラ名：
         <router-link
@@ -30,7 +30,7 @@
         </router-link>
         <span v-else> </span>
       </p>
-      <p>最終出力日時：</p>
+      <p>最終出力日時：{{ tagDetail?.lastOutputAt || '' }}</p>
       <p>レシピ変更履歴：</p>
       <div class="recipe-list">
         <div>
@@ -50,6 +50,10 @@
 <script>
 export default {
   props: {
+    tagId: {
+      type: String,
+      required: true
+    },
     tag: {
       type: String,
       required: false
@@ -63,16 +67,35 @@ export default {
       required: false
     }
   },
+  data() {
+    return {
+      tagDetail: null
+    }
+  },
   computed: {
     decodedTag() {
       return this.tag ? decodeURIComponent(this.tag) : '';
-      // 日本語はURLエンコード必要
     },
     decodedCamera() {
       return this.camera ? decodeURIComponent(this.camera) : '';
     },
     decodedRecipeId() {
       return this.recipeId ? decodeURIComponent(this.recipeId) : '';
+    }
+  },
+  async mounted() {
+    await this.fetchTagDetail();
+  },
+  methods: {
+    async fetchTagDetail() {
+      try {
+        const response = await fetch(`/api/tags/${this.tagId}`);
+        if (!response.ok) throw new Error('タグ情報の取得に失敗しました');
+        this.tagDetail = await response.json();
+      } catch (e) {
+        this.tagDetail = null;
+        alert(e.message);
+      }
     }
   }
 }

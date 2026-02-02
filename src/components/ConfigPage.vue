@@ -96,7 +96,15 @@
               <template v-if="Array.isArray(row.tag)">
                 <div v-for="(t, idx) in row.tag" :key="idx">
                   <router-link
-                    :to="{ name: 'TagInfo', params: { no: row.no, camera: encodeURIComponent(row.vmsCameraName), tag: encodeURIComponent(t), recipeId: encodeURIComponent(row.recipeId) } }"
+                    :to="{
+                      name: 'TagInfo',
+                      params: {
+                        tagId: Array.isArray(row.tagId) ? row.tagId[idx] : row.tagId,
+                        tag: encodeURIComponent(t),
+                        camera: encodeURIComponent(row.vmsCameraName),
+                        recipeId: encodeURIComponent(row.recipeId)
+                      }
+                    }"
                   >
                     {{ t }}
                   </router-link>
@@ -104,7 +112,15 @@
               </template>
               <template v-else>
                 <router-link
-                  :to="{ name: 'TagInfo', params: { no: row.no, camera: encodeURIComponent(row.vmsCameraName), tag: encodeURIComponent(row.tag), recipeId: encodeURIComponent(row.recipeId) } }"
+                  :to="{
+                    name: 'TagInfo',
+                    params: {
+                      tagId: row.tagId,
+                      tag: encodeURIComponent(row.tag),
+                      camera: encodeURIComponent(row.vmsCameraName),
+                      recipeId: encodeURIComponent(row.recipeId)
+                    }
+                  }"
                 >
                   {{ row.tag }}
                 </router-link>
@@ -184,11 +200,12 @@ export default {
         const data = await response.json();
         this.tableDataMap = data.map((item, i) => ({
           id: item.configId || i + 1,
-          configId: item.configId, // ← 追加
+          configId: item.configId,
           no: i + 1,
           camera: item.vmsCameraName || '',
           recipeId: item.recipeId || '',
           tag: Array.isArray(item.tags) && item.tags.length > 0 ? item.tags[0].tagName : '',
+          tagId: Array.isArray(item.tags) && item.tags.length > 0 ? item.tags[0].tagId : '', // ← 追加
           updatedAt: this.formatDateTime(item.updatedAt),
           createdAt: this.formatDateTime(item.createdAt),
           status: item.configState === 0 ? '正常' : '異常',

@@ -58,10 +58,15 @@ const routes = [
     })
   },
   {
-    path: '/taginfo/:tag/:camera/:recipeId',
+    path: '/taginfo/:tagId/:tag/:camera/:recipeId',
     name: 'TagInfo',
     component: TagInfo,
-    props: route => ({ tag: route.params.tag, camera: route.params.camera, recipeId: route.params.recipeId })
+    props: route => ({
+      tagId: route.params.tagId,
+      tag: route.params.tag,
+      camera: route.params.camera,
+      recipeId: route.params.recipeId
+    })
   },
   {
     path: '/camerainfo/:camera/:tag/:recipeId',
