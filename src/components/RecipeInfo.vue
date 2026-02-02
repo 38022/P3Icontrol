@@ -52,7 +52,15 @@
         紐づいたタグ：
         <router-link
           v-if="decodedTag"
-          :to="{ name: 'TagInfo', params: { tag: encodeURIComponent(decodedTag), camera: encodeURIComponent(decodedCamera) } }"
+          :to="{
+            name: 'TagInfo',
+            params: {
+              tagId: tagId, // ← propsで受け取ったtagIdをそのまま渡す
+              tag: encodeURIComponent(decodedTag),
+              camera: encodeURIComponent(decodedCamera),
+              recipeId: encodeURIComponent(decodedRecipeId)
+            }
+          }"
         >
           {{ decodedTag }}
         </router-link>
@@ -65,14 +73,9 @@
 <script>
 export default {
   props: {
-    recipeId: {
-      type: String,
-      required: false
-    },
-    tag: {
-      type: String,
-      required: false
-    }
+    recipeId: { type: String, required: true },
+    tag: { type: String, required: true },
+    tagId: { type: String, required: true }
   },
   data() {
     return {

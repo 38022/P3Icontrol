@@ -86,7 +86,14 @@
             </td>
             <td>
               <router-link
-                :to="{ name: 'RecipeInfo', params: { no: row.no, recipeId: encodeURIComponent(row.recipeId), tag: encodeURIComponent(row.tag) } }"
+                :to="{
+                  name: 'RecipeInfo',
+                  params: {
+                    recipeId: row.recipeId,
+                    tag: row.tag,
+                    tagId: row.tagId // ← 追加
+                  }
+                }"
               >
                 {{ row.recipeId }}
               </router-link>

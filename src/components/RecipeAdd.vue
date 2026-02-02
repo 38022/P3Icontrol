@@ -112,7 +112,7 @@ export default {
       try {
         const response = await fetch('/api/recipes', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-Debug-Oid': 'your-oid-value', 'X-Debug-UserName': 'your-username-value' },
           body: JSON.stringify(payload)
         });
         if (!response.ok) throw new Error('登録に失敗しました');

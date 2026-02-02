@@ -210,19 +210,19 @@ export default {
         recipeId: this.selectedRecipe,
         tags: [
           {
-            algoOutputKey: "a", // 必要に応じて値をセット
+            algoOutputKey: 0, // 必要に応じて値をセット
             pos: this.selectedZone,
             subject: this.selectedSubject,
             isDs: this.selectedSide === 'DS'
           }
         ],
-        state: "inactive",
+        state: 0,
         comment: this.memo
       };
       try {
         const response = await fetch('/api/configs', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-Debug-Oid': 'your-oid-value', 'X-Debug-UserName': 'your-username-value' },
           body: JSON.stringify(payload)
         });
         if (!response.ok) throw new Error('登録に失敗しました');

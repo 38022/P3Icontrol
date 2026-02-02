@@ -75,10 +75,14 @@ const routes = [
     props: route => ({ camera: route.params.camera, tag: route.params.tag, recipeId: route.params.recipeId })
   },
   {
-    path: '/recipeinfo/:recipeId/:tag',
+    path: '/recipeinfo/:recipeId/:tag/:tagId',
     name: 'RecipeInfo',
     component: RecipeInfo,
-    props: route => ({ recipeId: route.params.recipeId, tag: route.params.tag })
+    props: route => ({
+      recipeId: route.params.recipeId,
+      tag: route.params.tag,
+      tagId: route.params.tagId
+    })
   },
   { path: '/log', component: SystemLog },
   { path: '/recipePage', component: RecipePage },
