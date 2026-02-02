@@ -21,29 +21,29 @@
         <div class="parameter-group">
           <table>
             <colgroup>
-              <col style="width: 200px;">
+              <col style="width: 200px;"> <!-- ←幅を広げる -->
               <col style="width: 200px;">
               <col style="width: 200px;">
             </colgroup>
             <tr>
-              <td>画像処理手法：OneFrame</td>
+              <td style="white-space: nowrap;">画像処理手法：{{ algoName }}</td>
               <td></td>
               <td></td>
             </tr>
             <tr>
-              <td>Rect.X：100</td>
-              <td>Rect.W：100</td>
-              <td class="left-align">Angle：0</td>
+              <td>Rect.X：{{ rectX }}</td>
+              <td>Rect.W：{{ rectW }}</td>
+              <td class="left-align">Angle：{{ angle }}</td>
             </tr>
             <tr>
-              <td>Rect.Y：100</td>
-              <td>Rect.H：50</td>
-              <td class="left-align">Thresh：20</td>
+              <td>Rect.Y：{{ rectY }}</td>
+              <td>Rect.H：{{ rectH }}</td>
+              <td class="left-align">Thresh：{{ thresh }}</td>
             </tr>
             <tr>
               <td style="visibility: hidden;">dummy</td>
               <td style="visibility: hidden;">dummy</td>
-              <td class="left-align">ContourTh：100</td>
+              <td class="left-align">ContourTh：{{ contourTh }}</td>
             </tr>
           </table>
         </div>
@@ -74,12 +74,59 @@ export default {
       required: false
     }
   },
+  data() {
+    return {
+      recipeDetail: null
+    }
+  },
   computed: {
     decodedRecipeId() {
       return this.recipeId ? decodeURIComponent(this.recipeId) : '';
     },
     decodedTag() {
       return this.tag ? decodeURIComponent(this.tag) : '';
+    },
+    // パラメータ抽出
+    algoName() {
+      return this.recipeDetail?.algoName || '';
+    },
+    rectX() {
+      return this.recipeDetail?.recipeJson?.ROI?.Rect?.X ?? '';
+    },
+    rectY() {
+      return this.recipeDetail?.recipeJson?.ROI?.Rect?.Y ?? '';
+    },
+    rectW() {
+      return this.recipeDetail?.recipeJson?.ROI?.Rect?.W ?? '';
+    },
+    rectH() {
+      return this.recipeDetail?.recipeJson?.ROI?.Rect?.H ?? '';
+    },
+    angle() {
+      return this.recipeDetail?.recipeJson?.ROI?.Angle ?? '';
+    },
+    thresh() {
+      return this.recipeDetail?.recipeJson?.ROI?.Thresh ?? '';
+    },
+    contourTh() {
+      return this.recipeDetail?.recipeJson?.ROI?.ContourTh ?? '';
+    }
+  },
+  async mounted() {
+    await this.fetchRecipeDetail();
+  },
+  methods: {
+    async fetchRecipeDetail() {
+      if (!this.recipeId) return;
+      try {
+        const response = await fetch(`/api/recipes/${this.recipeId}`);
+        if (!response.ok) throw new Error('レシピ詳細の取得に失敗しました');
+        const data = await response.json();
+        this.recipeDetail = data;
+      } catch (e) {
+        this.recipeDetail = null;
+        alert(e.message);
+      }
     }
   }
 }
