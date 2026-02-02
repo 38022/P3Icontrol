@@ -44,43 +44,44 @@
 <script>
 export default {
   name: 'ConfigHistory',
+  props: {
+    configId: {
+      type: String,
+      required: true
+    }
+  },
   data() {
     return {
-      historyList: [
-        {
-          no: '1',
-          date: '2025/08/01 12:00',
-          camera: '2SLシューターカメラDS',
-          recipeId: 'recipe_id3',
-          tag: 'l1_b_p3_005_cam001_2SLシューターカメラDS_framesub_DS_pv',
-          name: '***'
-        },
-        {
-          no: '2',
-          date: '2025/07/31 12:00',
-          camera: '2SL配管カメラDS',
-          recipeId: 'recipe_id4',
-          tag: 'l1_b_p3_005_cam002_2SL配管カメラDS_framesub_DS_pv',
-          name: '***'
-        },
-        {
-          no: '3',
-          date: '2025/07/21 12:00',
-          camera: '2SL配管カメラOS',
-          recipeId: 'recipe_id5',
-          tag: 'l1_b_p3_005_cam003_2SL配管カメラOS_framesub_OS_pv',
-          name: '***'
-        },
-        {
-          no: '4',
-          date: '2025/07/20 12:00',
-          camera: 'SL3配管DS',
-          recipeId: 'recipe_id6',
-          tag: 'l1_b_p3_005_cam004_SL3配管DS_framesub_DS_pv',
-          name: '***'
-        },
-        // 必要に応じて追加
-      ]
+      historyList: []
+    }
+  },
+  async mounted() {
+    await this.fetchHistory();
+  },
+  methods: {
+    async fetchHistory() {
+      try {
+        const response = await fetch(`/api/${this.configId}/edit-history`);
+        if (!response.ok) throw new Error('履歴の取得に失敗しました');
+        const data = await response.json();
+        this.historyList = Array.isArray(data)
+          ? data.map((row, i) => ({
+              no: i + 1,
+              date: row.updatedAt || '',
+              camera: row.camera || '',
+              recipeId: row.recipeId || '',
+              tag: row.tag || '',
+              name: row.updatedByName || ''
+            }))
+          : [];
+      } catch (e) {
+        // サンプルデータをセット
+        this.historyList = [
+          { no: 1, date: '2026-01-30 12:00', camera: 'カメラA', recipeId: 'recipe_id1', tag: 'タグA', name: 'テストユーザ1' },
+          { no: 2, date: '2026-01-29 15:30', camera: 'カメラB', recipeId: 'recipe_id2', tag: 'タグB', name: 'テストユーザ2' }
+        ];
+        alert(e.message);
+      }
     }
   }
 }
@@ -168,7 +169,7 @@ export default {
   border: 1px solid #888;
   padding: 8px 12px;
   text-align: center;
-  background: #f7f7f7;
+  background: #fff;
   font-size: 1rem;
 }
 
