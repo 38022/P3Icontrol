@@ -104,7 +104,7 @@ export default {
       try {
         const response = await fetch(`/api/configs/${this.$props.configId}/recipe`, {
           method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-Debug-Oid': 'your-oid-value', 'X-Debug-UserName': 'your-username-value' },
           body: JSON.stringify(payload)
         });
         if (!response.ok) throw new Error('更新に失敗しました');
@@ -120,6 +120,10 @@ export default {
       type: String,
       required: true
     },
+    no: {
+      type: String,
+      required: false
+    },
     tag: {
       type: String,
       required: false
@@ -131,6 +135,10 @@ export default {
     recipeId: {
       type: String,
       required: false
+    },
+    tagId: {
+      type: String,
+      required: true
     }
   },
   computed: {

@@ -33,7 +33,7 @@ const routes = [
   },
   { path: '/configPage', component: ConfigPage },
   {
-    path: '/configEdit/:configId/:no/:tag/:camera/:recipeId',
+    path: '/configEdit/:configId/:no/:tag/:camera/:recipeId/:tagId', // ← :tagIdを追加
     name: 'ConfigEdit',
     component: ConfigEdit,
     props: route => ({
@@ -41,7 +41,8 @@ const routes = [
       no: route.params.no,
       tag: route.params.tag,
       camera: route.params.camera,
-      recipeId: route.params.recipeId
+      recipeId: route.params.recipeId,
+      tagId: route.params.tagId
     })
   },
   { path: '/configAdd', component: ConfigAdd },

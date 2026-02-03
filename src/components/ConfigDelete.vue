@@ -49,7 +49,7 @@ export default {
         const payload = { comment: this.memo };
         const response = await fetch(`/api/configs/${configId}`, {
           method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', 'X-Debug-Oid': 'your-oid-value', 'X-Debug-UserName': 'your-username-value' },
           body: JSON.stringify(payload)
         });
         if (!response.ok) throw new Error('削除に失敗しました');

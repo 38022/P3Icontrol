@@ -142,11 +142,12 @@
                 :to="{
                   name: 'ConfigEdit',
                   params: {
+                    configId: row.configId,
                     no: row.no,
-                    configId: row.configId, // ← 追加
-                    camera: encodeURIComponent(row.vmsCameraName),
                     tag: encodeURIComponent(row.tag),
-                    recipeId: encodeURIComponent(row.recipeId)
+                    camera: encodeURIComponent(row.vmsCameraName),
+                    recipeId: encodeURIComponent(row.recipeId),
+                    tagId: row.tagId // ← 追加
                   }
                 }"
               >編集</router-link>
@@ -382,7 +383,7 @@ th, td {
   border: 1px solid #888;
   padding: 8px;
   text-align: center;
-  background: #f7f7f7;
+  background: #fff;
   font-size: 0.9rem;
 }
 

@@ -20,7 +20,7 @@
             <th>タグ名</th>
             <th>カメラ名</th>
             <th>最終編集日時</th>
-            <th>作成日時</th>
+            <!-- <th>作成日時</th> -->
           </tr>
         </thead>
         <tbody>
@@ -29,7 +29,7 @@
             <td>{{ row.tagName }}</td>
             <td>{{ row.cameraId }}</td>
             <td>{{ row.lastOutputAt }}</td>
-            <td>{{ row.createDate }}</td>
+            <!-- <td>{{ row.createDate }}</td> -->
             <td>
               <router-link
                 :to="{ name: 'TagDelete', params: { tagName: row.tagName } }"
